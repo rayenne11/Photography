@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TP2 — On s’amuse en fréquences — Rapport</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#121a33; --text:#e9eefc; --muted:#b9c3e6;
+      --accent:#ff9f1a; --line:rgba(255,255,255,.12);
+      --good:#35d07f; --warn:#ffcc00;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    body{ margin:0; font-family:var(--sans); background:var(--bg); color:var(--text); line-height:1.55;}
+    header{ padding:36px 20px 14px; border-bottom:1px solid var(--line); background:linear-gradient(180deg, rgba(255,159,26,.14), transparent 60%);}
+    .container{ max-width:1100px; margin:0 auto; padding:18px 20px 60px;}
+    h1{ margin:0 0 10px; font-size:28px;}
+    .subtitle{ color:var(--muted); margin:0;}
+    nav{ margin-top:18px; display:flex; flex-wrap:wrap; gap:10px;}
+    nav a{ color:var(--text); text-decoration:none; padding:8px 10px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.03);}
+    nav a:hover{ border-color:rgba(255,159,26,.55); }
+    section{ margin-top:26px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px;}
+    h2{ margin:0 0 8px; font-size:20px;}
+    h3{ margin:18px 0 8px; font-size:16px; color:var(--accent);}
+    p{ margin:10px 0; color:var(--text);}
+    ul{ margin:8px 0 10px 22px; color:var(--text);}
+    .muted{ color:var(--muted); }
+    .note{ border-left:4px solid var(--accent); padding:10px 12px; background:rgba(255,159,26,.08); border-radius:10px; }
+    .warn{ border-left:4px solid var(--warn); padding:10px 12px; background:rgba(255,204,0,.08); border-radius:10px; }
+    code, pre{ font-family:var(--mono); }
+    pre{ margin:10px 0; padding:12px; background:rgba(0,0,0,.25); border:1px solid var(--line); border-radius:12px; overflow:auto;}
+    .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:10px;}
+    figure{ margin:0; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:rgba(255,255,255,.02);}
+    figure img{ width:100%; display:block; background:#0a0f1f;}
+    figcaption{ padding:10px 12px; font-size:13px; color:var(--muted); border-top:1px solid var(--line);}
+    table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:14px;}
+    th, td{ border-bottom:1px solid var(--line); padding:10px 8px; vertical-align:top;}
+    th{ text-align:left; color:var(--muted); font-weight:600;}
+    .tag{ display:inline-block; font-size:12px; padding:3px 8px; border:1px solid var(--line); border-radius:999px; color:var(--muted); margin-right:6px;}
+    .ok{ color:var(--good); font-weight:600;}
+    footer{ margin-top:26px; color:var(--muted); font-size:13px; }
+    .path{ font-family:var(--mono); font-size:13px; color:#d6ddff; background:rgba(255,255,255,.04); padding:2px 6px; border-radius:8px; border:1px solid var(--line); }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="container">
+    <h1>TP2 — On s’amuse en fréquences — Rapport</h1>
+    <p class="subtitle">
+      Manipulation d’images dans le domaine des fréquences : accentuation, images hybrides, piles/pyramides, mélange multirésolution.
+    </p>
+
+    <nav>
+      <a href="#intro">Intro</a>
+      <a href="#part0">Partie 0</a>
+      <a href="#part1">Partie 1</a>
+      <a href="#part2">Partie 2</a>
+      <a href="#part3">Partie 3</a>
+      <a href="#sources">Sources</a>
+      <a href="#astuces">Astuces</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ===================== INTRO ===================== -->
+  <section id="intro">
+    <h2> Contexte et objectifs</h2>
+    <p>
+      Ce TP explore la perception des <b>hautes fréquences</b> (détails/contours) et des <b>basses fréquences</b> (structure globale)
+      et leur utilisation pour créer des effets visuels : accentuation, images hybrides, analyse multi-échelle (piles/pyramides),
+      et mélange multirésolution avec masques irréguliers.
+    </p>
+
+    <h3>Organisation du dépôt (fichiers)</h3>
+    <ul>
+      <li><span class="path">main_accentuation.py</span> — Partie 0</li>
+      <li><span class="path">main_hybride.py</span> — Partie 1 (gray/color/mixed + FFT)</li>
+      <li><span class="path">main_pile.py</span> — Partie 2 (piles + <b>pyramides</b> en crédit)</li>
+      <li><span class="path">main_melange.py</span> — Partie 3 (pommange + irrégulier + photos perso + illustration “figure 10-like”)</li>
+      <li><span class="path">hybrid_image.py</span> — création hybride (low + high)</li>
+      <li><span class="path">align_images.py</span>, <span class="path">crop_image.py</span> — outils d’alignement/crop</li>
+      <li><span class="path">piles.py</span> — piles gaussienne/laplacienne</li>
+      <li><span class="path">pyramides.py</span> — pyramides gaussienne/laplacienne (<b>crédit</b>)</li>
+      <li><span class="path">pyramid_blend.py</span> — multiresolution blending</li>
+      <li><span class="path">style_transfer_portrait.py</span> — transfert de style multi-échelle (<b>crédit</b>)</li>
+    </ul>
+
+    
+  </section>
+
+  <!-- ===================== PARTIE 0 ===================== -->
+<section id="part0">
+  <h2>Partie 0 — Réchauffement : accentuation (unsharp masking)</h2>
+  <p>
+    L’accentuation renforce les détails en ajoutant à l’image originale une version “passe-haut” obtenue par :
+    <span class="path">detail = I - Gaussian(I)</span>, puis <span class="path">I_sharp = I + amount * detail</span>.
+    Le filtre gaussien joue ici le rôle de <b>passe-bas</b>.
+  </p>
+
+  <h3>Commandes d’exécution (tests)</h3>
+  <pre># Test 1 (plus doux)
+python main_accentuation.py --img1 images/IMG_A.jpg --img2 images/IMG_B.jpg --out results_part0_s2_a14 --sigma 2.0 --amount 1.4
+
+# Test 2 (plus agressif)
+python main_accentuation.py --img1 images/IMG_A.jpg --img2 images/IMG_B.jpg --out results_part0_s15_a20 --sigma 1.5 --amount 2.0</pre>
+
+  <h3>Résultats</h3>
+
+  <p class="muted">
+    Les figures ci-dessous montrent les comparaisons “avant/après” pour deux réglages.
+    (Adapter les chemins <span class="path">src</span> si tes fichiers portent d’autres noms.)
+  </p>
+
+  <h3>Test 1 — σ = 2.0, amount = 1.4</h3>
+  <div class="grid">
+    <figure>
+      <img src="images/partie0_image1_comparison_1.png" alt="Partie 0 - Image A - sigma 2.0 amount 1.4" />
+      <figcaption><span class="tag">Figure 0.1</span> Image A — σ=2.0, amount=1.4 (accentuation modérée, peu de halos).</figcaption>
+    </figure>
+    <figure>
+      <img src="images/partie0_image2_comparison_1.png" alt="Partie 0 - Image B - sigma 2.0 amount 1.4" />
+      <figcaption><span class="tag">Figure 0.2</span> Image B — σ=2.0, amount=1.4 (détails renforcés de façon douce).</figcaption>
+    </figure>
+  </div>
+
+  <h3>Test 2 — σ = 1.5, amount = 2.0</h3>
+  <div class="grid">
+    <figure>
+      <img src="images/partie0_image1_comparison_2.png" alt="Partie 0 - Image A - sigma 1.5 amount 2.0" />
+      <figcaption><span class="tag">Figure 0.3</span> Image A — σ=1.5, amount=2.0 (accentuation plus forte, détails plus nets).</figcaption>
+    </figure>
+    <figure>
+      <img src="images/partie0_image2_comparison_2.png" alt="Partie 0 - Image B - sigma 1.5 amount 2.0" />
+      <figcaption><span class="tag">Figure 0.4</span> Image B — σ=1.5, amount=2.0 (risque plus élevé de halos/oversharpening).</figcaption>
+    </figure>
+  </div>
+
+  <h3>Analyse & comparaison</h3>
+  <ul>
+    <li>
+      <b>Effet de σ (sigma)</b> :
+      passer de <span class="path">σ=2.0</span> à <span class="path">σ=1.5</span> réduit l’étendue du flou,
+      donc le “détail” extrait correspond à des structures plus fines (contours plus serrés).
+    </li>
+    <li>
+      <b>Effet de amount</b> :
+      augmenter <span class="path">amount</span> de <span class="path">1.4</span> à <span class="path">2.0</span> amplifie le passe-haut,
+      ce qui rend les détails plus visibles mais augmente le risque de <i>halo</i> autour des bords (sur-accentuation).
+    </li>
+    <li>
+      <b>Choix final</b> :
+      le réglage <span class="path">σ=2.0, amount=1.4</span> donne un rendu plus naturel,
+      tandis que <span class="path">σ=1.5, amount=2.0</span> est utile si l’image est “molle”, au prix d’artefacts possibles.
+    </li>
+    <li>On “clip” l’image finale dans [0,1] pour éviter des dépassements de dynamique.</li>
+  </ul>
+</section>
+
+
+  <!-- ===================== PARTIE 1 ===================== -->
+<section id="part1">
+  <h2>Partie 1 — Images hybrides</h2>
+  <p>
+    Une image hybride combine :
+    <b>low-pass</b> (basses fréquences) d’une image et <b>high-pass</b> (hautes fréquences) d’une autre.
+    De près, les détails (hautes fréquences) dominent ; de loin, la structure globale (basses fréquences) domine.
+  </p>
+
+  <h3>Approche</h3>
+  <ul>
+    <li>Low-pass : <span class="path">low = Gaussian(im1, cutoff_low)</span></li>
+    <li>High-pass : <span class="path">high = im2 - Gaussian(im2, cutoff_high)</span></li>
+    <li>Hybride : <span class="path">hybrid = clip(low + high)</span></li>
+  </ul>
+
+  <h3>Commandes d’exécution (exemples)</h3>
+  <pre># Paire fournie (Einstein–Marilyn) 
+python main_hybride.py --im1 Marilyn_Monroe.png --im2 Albert_Einstein.png --mode gray --align --crop --cutoff_low 7 --cutoff_high 3 --out results_part1
+
+# Paire personnelle (gris)
+python main_hybride.py --im1 images/partie1_image1.jpg --im2 images/partie1_image2.jpg --mode gray --align --crop --cutoff_low 8 --cutoff_high 2 --out results_part1_perso_gray
+
+# Paire personnelle (couleur)
+python main_hybride.py --im1 images/partie1_couleur1.jpg --im2 images/partie1_couleur2.jpg --mode color --align --crop --cutoff_low 8 --cutoff_high 2 --out results_part1_perso_color
+
+# Paire “changement d’expression”
+python main_hybride.py --im1 images/expression1.jpg --im2 images/expression2.jpg --mode mixed --align --crop --cutoff_low 9 --cutoff_high 2.5 --out results_part1_expression
+
+# Paire “changement dans le temps” (une photo personnelle)
+python main_hybride.py --im1 images/rayen_vielle.jpg --im2 images/rayen_jeune.jpg --mode mixed --align --crop --cutoff_low 10 --cutoff_high 3 --out results_part1_time</pre>
+
+  <!-- ===================== Résultat fourni ===================== -->
+  <h3>Résultats — paire fournie (Einstein–Marilyn)</h3>
+  <div class="grid">
+    <figure>
+      <img src="images/hybrid_ME_gray_low7.0_high3.0_hybrid.png" alt="Hybride Einstein-Marilyn" />
+      <figcaption><span class="tag">Figure 1.1</span> Image hybride (Einstein–Marilyn) — mode <b>gray</b> (low en couleur, high en gris).</figcaption>
+    </figure>
+    <figure>
+      <img src="images/hybrid_ME_gray_low7.0_high3.0_freq_analysis.png" alt="FFT analyse Einstein-Marilyn" />
+      <figcaption><span class="tag">Figure 1.2</span> Analyse fréquentielle (FFT log amplitude) : originaux, filtrés, hybride.</figcaption>
+    </figure>
+  </div>
+
+  <!-- ===================== Perso gris ===================== -->
+  <h3>Résultats — paire personnelle (niveaux de gris)</h3>
+  <div class="grid">
+    <figure>
+      <img src="images/hybrid_RM_gray_low8.0_high2.0_hybrid.png" alt="Hybride perso gris" />
+      <figcaption><span class="tag">Figure 1.3</span> Image hybride (paire personnelle) — mode <b>gray</b>.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/hybrid_RM_gray_low8.0_high2.0_freq_analysis.png" alt="FFT analyse perso gris" />
+      <figcaption><span class="tag">Figure 1.4</span> Analyse fréquentielle (FFT log amplitude) — paire personnelle (gris).</figcaption>
+    </figure>
+  </div>
+
+  <!-- ===================== Perso couleur ===================== -->
+  <h3>Résultats — paire personnelle (couleur)</h3>
+  <div class="grid">
+    <figure>
+      <img src="images/hybrid_TC_color_low8.0_high2.0_hybrid.png" alt="Hybride perso couleur" />
+      <figcaption><span class="tag">Figure 1.5</span> Image hybride (paire personnelle) — mode <b>color</b>.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/hybrid_TC_color_low8.0_high2.0_freq_analysis.png" alt="FFT analyse perso couleur" />
+      <figcaption><span class="tag">Figure 1.6</span> Analyse fréquentielle (FFT log amplitude) — paire personnelle (couleur).</figcaption>
+    </figure>
+  </div>
+
+  <!-- ===================== Expression ===================== -->
+  <h3>Résultats — type “changement d’expression”</h3>
+  <p class="muted">
+    Objectif : de loin on perçoit l’identité/structure globale (passe-bas), de près on perçoit l’expression (passe-haut).
+    L’alignement sur les yeux est crucial pour éviter le “ghosting”.
+  </p>
+  <div class="grid">
+    <figure>
+      <img src="images/hybrid_EX_color_low8.0_high2.0_hybrid.png" alt="Hybride expression" />
+      <figcaption><span class="tag">Figure 1.7</span> Hybride “expression” — mode <b>color</b>.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/hybrid_EX_color_low8.0_high2.0_freq_analysis.png" alt="FFT analyse expression" />
+      <figcaption><span class="tag">Figure 1.8</span> FFT log-amplitude — originaux, filtrés, hybride (changement d’expression).</figcaption>
+    </figure>
+  </div>
+
+  <!-- ===================== Temps ===================== -->
+  <h3>Résultats — type “changement dans le temps” (inclut une photo personnelle)</h3>
+  <p class="muted">
+    Objectif : de loin on perçoit la scène/identité “à une époque”, de près les détails “de l’autre époque”.
+    Une des images utilisées dans cette paire est une <b>photo personnelle</b>.
+  </p>
+  
+  <div class="grid">
+    <figure>
+      <img src="images/hybrid_time_color_low8.0_high2.0_hybrid.png" alt="Hybride temps" />
+      <figcaption><span class="tag">Figure 1.9</span> Hybride “temps” — mode <b>color</b> (incluant une photo personnelle).</figcaption>
+    </figure>
+    <figure>
+      <img src="images/hybrid_time_color_low8.0_high2.0_freq_analysis.png" alt="FFT analyse temps" />
+      <figcaption><span class="tag">Figure 1.10</span> FFT log-amplitude — originaux, filtrés, hybride (changement dans le temps).</figcaption>
+    </figure>
+  </div>
+
+  <h3>Discussion : choix des coupures</h3>
+  <ul>
+    <li>
+      Augmenter <span class="path">cutoff_low</span> rend l’image low-pass plus lisse → meilleure lecture “de loin” (structure globale).
+    </li>
+    <li>
+      Diminuer <span class="path">cutoff_high</span> renforce les détails high-pass → meilleure lecture “de près” (contours/texture).
+    </li>
+    <li>
+      Un mauvais alignement donne un effet de <i>ghosting</i> (doubles contours) : d’où l’importance de choisir des points stables
+      (yeux/phares/coins d’objets).
+    </li>
+  </ul>
+
+  <h3>Crédit : hybrides en couleur — quel composant bénéficie le plus ?</h3>
+  <p>
+    En pratique, la couleur améliore surtout la composante <b>passe-bas</b> :
+    de loin, le système visuel perçoit d’abord les couleurs et la structure globale, alors que les hautes fréquences
+    sont principalement perçues via la luminance (contours/détails fins). C’est pourquoi le mode <b>mixed</b>
+    (low en couleur, high en gris) donne souvent l’effet le plus “naturel”.
+  </p>
+
+  <h3>Description des crédits supplémentaires implémentés (Partie 1)</h3>
+  <ul>
+    <li>
+      <b>Image hybride en couleur</b> :
+      support des modes <span class="path">color</span> et <span class="path">mixed</span> dans <span class="path">main_hybride.py</span>.
+    </li>
+    <li>
+      <b>Différents types d’images hybrides</b> :
+      création d’exemples illustrant le <b>changement d’expression</b> et le <b>changement dans le temps</b>.
+    </li>
+    <li>
+      <b>Images hybrides avec photos personnelles</b> :
+      une paire contient une <b>photo personnelle</b>.
+    </li>
+    
+  </ul>
+
+  
+</section>
+
+
+  <!-- ===================== PARTIE 2 ===================== -->
+  <section id="part2">
+    <h2> Partie 2 — Piles gaussienne et laplacienne (+ crédit pyramides)</h2>
+
+    <h3>Définitions</h3>
+    <ul>
+      <li><b>Pile gaussienne (stack)</b> : même taille à chaque niveau, sigma augmente (2,4,8,…) ; chaque niveau dérivé de l’original.</li>
+      <li><b>Pile laplacienne</b> : bandes de détails multi-échelle : <span class="path">L_k = G_k - G_{k+1}</span>, et on conserve la dernière basse fréquence.</li>
+      <li><b>Pyramide (crédit)</b> : on floute puis on sous-échantillonne à chaque niveau (résolution diminue). Plus efficace et “naturel” en multi-échelle.</li>
+    </ul>
+
+    <h3>Commandes d’exécution</h3>
+    <pre># Exemple (gris)
+python main_pile.py --dali images/lincoln.jpg --hybrid images/hybrid_color_low8.0_high2.0_hybrid.png --mode gray --levels 5 --sigma0 2 --pyr_sigma 1 --out results_part2</pre>
+
+    <h3>Résultats — Dali “Lincoln et Gala”</h3>
+    <div class="grid">
+      <figure>
+        <img src="images/dali_gray_L5_pile_gaussienne.png" alt="Pile gaussienne Dali" />
+        <figcaption><span class="tag">Figure 2.1</span> Pile gaussienne (stack) — Dali.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/dali_gray_L5_pile_laplacienne.png" alt="Pile laplacienne Dali" />
+        <figcaption><span class="tag">Figure 2.2</span> Pile laplacienne (stack) — Dali (détails par échelle + résiduel low).</figcaption>
+      </figure>
+      <figure>
+        <img src="images/dali_gray_L5_pyramide_gaussienne_upsampled.png" alt="Pyramide gaussienne Dali" />
+        <figcaption><span class="tag">Figure 2.3</span> <b>Crédit</b> — Pyramide gaussienne (upsampled à taille originale) — Dali.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/dali_gray_L5_pyramide_laplacienne_upsampled.png" alt="Pyramide laplacienne Dali" />
+        <figcaption><span class="tag">Figure 2.4</span> <b>Crédit</b> — Pyramide laplacienne (upsampled) — Dali.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Résultats — Image hybride préférée</h3>
+    <div class="grid">
+      <figure>
+        <img src="images/hybrid_gray_L5_pile_gaussienne.png" alt="Pile gaussienne Hybride" />
+        <figcaption><span class="tag">Figure 2.5</span> Pile gaussienne — image hybride.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/hybrid_gray_L5_pile_laplacienne.png" alt="Pile laplacienne Hybride" />
+        <figcaption><span class="tag">Figure 2.6</span> Pile laplacienne — image hybride (analogie avec la Figure 7 de l’article Oliva et al.).</figcaption>
+      </figure>
+      <figure>
+        <img src="images/hybrid_gray_L5_pyramide_gaussienne_upsampled.png" alt="Pyramide gaussienne Hybride" />
+        <figcaption><span class="tag">Figure 2.7</span> <b>Crédit</b> — Pyramide gaussienne (upsampled) — hybride.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/hybrid_gray_L5_pyramide_laplacienne_upsampled.png" alt="Pyramide laplacienne Hybride" />
+        <figcaption><span class="tag">Figure 2.8</span> <b>Crédit</b> — Pyramide laplacienne (upsampled) — hybride.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Discussion : pile vs pyramide</h3>
+    <p>
+      Les piles (stacks) sont simples à implémenter et à visualiser car chaque niveau garde la même taille. Les pyramides sont plus efficaces
+      (moins de pixels à traiter aux niveaux grossiers) et reflètent mieux une décomposition multi-résolution “géométrique”.
+      Après upsampling à la résolution d’origine, les niveaux de pyramide restent conceptuellement proches des piles, avec un rendu plus lissé
+      dû à l’interpolation.
+    </p>
+  </section>
+
+  <!-- ===================== PARTIE 3 ===================== -->
+  <section id="part3">
+    <h2> Partie 3 — Mélange multirésolution (Burt & Adelson)</h2>
+
+    <h3>Principe</h3>
+    <p>
+      Le mélange multirésolution calcule une transition à chaque bande de fréquence :
+      <b>pyramides laplaciennes</b> de A et B + <b>pyramide gaussienne</b> du masque.
+      À chaque niveau <i>k</i> :
+      <span class="path">Lblend[k] = GM[k] * LA[k] + (1 - GM[k]) * LB[k]</span>,
+      puis reconstruction. La conservation du dernier niveau basse fréquence évite un résultat trop sombre.
+    </p>
+
+    <h3>Commandes d’exécution</h3>
+    <pre># (1) Pommange
+python main_melange.py --apple images/apple.jpeg --orange images/orange.jpeg --out results_part3 --levels 6 --sigma 1.0 --illustrate pommange
+
+# (2) Masque irrégulier
+python main_melange.py --imgA images/A.jpg --imgB images/B.jpg --mask images/mask.png --out results_part3 --levels 6 --sigma 1.0 --illustrate irregular
+
+# (3) Photo personnelle
+python main_melange.py --myA images/moi.jpg --myB images/Bodybuild.jpg --myMask images/mask2.png --out results_part3 --levels 6 --sigma 1.0 --illustrate my</pre>
+
+    <h3>Résultat 1 — “Pommange”</h3>
+    <div class="grid">
+      <figure>
+        <img src="images/pommange.png" alt="Pommange" />
+        <figcaption><span class="tag">Figure 3.1</span> Résultat “pommange” — joint vertical (masque simple).</figcaption>
+      </figure>
+      <figure>
+        <img src="images/illustration_pommange.png" alt="Illustration pommange" />
+        <figcaption><span class="tag">Figure 3.2</span> Illustration détaillée (multi-échelle) — pommange (aperçu des niveaux du masque et des bandes).</figcaption>
+      </figure>
+    </div>
+
+    <h3>Résultat 2 — Mélange avec masque irrégulier</h3>
+    <div class="grid">
+      <figure>
+        <img src="images/irregular_A.png" alt="Irregular A" />
+        <figcaption><span class="tag">Figure 3.3</span> Image A (entrée).</figcaption>
+      </figure>
+      <figure>
+        <img src="images/irregular_B.png" alt="Irregular B" />
+        <figcaption><span class="tag">Figure 3.4</span> Image B (entrée).</figcaption>
+      </figure>
+      <figure>
+        <img src="images/irregular_mask.png" alt="Irregular mask" />
+        <figcaption><span class="tag">Figure 3.5</span> Masque irrégulier (blanc = A, noir = B).</figcaption>
+      </figure>
+      <figure>
+        <img src="images/blend_irregular.png" alt="Blend irregular" />
+        <figcaption><span class="tag">Figure 3.6</span> Résultat du blend multirésolution (masque irrégulier).</figcaption>
+      </figure>
+    </div>
+
+    <h3>Illustration détaillée “comme la figure 10”</h3>
+    <p class="muted">
+      La figure demandée consiste à visualiser, sur plusieurs niveaux <i>k</i>, le masque gaussien <span class="path">GM[k]</span>,
+      les laplaciens <span class="path">LA[k]</span>, <span class="path">LB[k]</span> et <span class="path">Lblend[k]</span>,
+      en plus des entrées et du résultat. Le code fournit une figure “figure10-like”.
+    </p>
+
+    <div class="grid">
+      <figure>
+        <img src="images/illustration_irregular.png" alt="Illustration irregular" />
+        <figcaption><span class="tag">Figure 3.7</span> Illustration détaillée (type figure 10) — résultat irrégulier préféré.</figcaption>
+      </figure>
+      
+    </div>
+
+    <h3>Résultat 3 — Blend sur photo personnelle</h3>
+    <div class="grid">
+      <figure>
+        <img src="images/my_A.png" alt="My A" />
+        <figcaption><span class="tag">Figure 3.8</span> Photo personnelle A.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/my_B.png" alt="My B" />
+        <figcaption><span class="tag">Figure 3.9</span> Photo B.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/my_mask.png" alt="My mask" />
+        <figcaption><span class="tag">Figure 3.10</span> Masque personnel (irrégulier).</figcaption>
+      </figure>
+      <figure>
+        <img src="images/blend_myphotos.png" alt="My blend" />
+        <figcaption><span class="tag">Figure 3.11</span> Résultat blend multirésolution.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/figure10_like.png" alt="Figure 10 like" />
+        <figcaption><span class="tag">Figure 3.12</span> Illustration détaillée</figcaption>
+      </figure>
+      
+
+    </div>
+
+    <h3>Discussion</h3>
+    <ul>
+      <li><b>Masque :</b> un masque trop “gris” peut rendre une partie floue. Un masque binaire + pyramide gaussienne donne une transition contrôlée.</li>
+      <li><b>Paramètres :</b> souvent <span class="path">levels=6</span> et <span class="path">sigma=1.0</span> fonctionnent bien.</li>
+      <li><b>Pas d’alignement obligatoire :</b> pour le blend, le masque détermine la fusion ; l’alignement n’est utile que si les deux images représentent la même scène/objet.</li>
+      <li><b>Résultat sombre :</b> arrive si on oublie le dernier niveau basse fréquence de la pyramide laplacienne mais ici il est conservé.</li>
+    </ul>
+  
+
+  <!-- ===================== CRÉDIT SUPPLÉMENTAIRE ===================== -->
+<h3>Crédit supplémentaire — Transfert de style pour portraits</h3>
+
+<p>
+Dans ce crédit supplémentaire, nous avons implémenté un transfert de style basé sur les
+<b>piles gaussiennes et laplaciennes</b>, inspiré de l’approche de Shih et al. (SIGGRAPH 2014).
+L’objectif est de conserver la structure géométrique du visage (contenu) tout en transférant
+la colorimétrie et les textures globales d’une image de style.
+</p>
+
+<h4>Principe</h4>
+<ul>
+  <li>Construire des piles gaussiennes et laplaciennes pour l’image de contenu et l’image de style.</li>
+  <li>Transférer les basses fréquences (couleurs et illumination) de l’image de style.</li>
+  <li>Conserver les hautes fréquences (détails fins, contours du visage) de l’image de contenu.</li>
+  <li>Reconstruire l’image finale en combinant les bandes multi-échelles.</li>
+</ul>
+
+<h4>Résultats</h4>
+
+<div class="grid">
+  <figure>
+    <img src="images/moi.jpg" alt="Image de contenu" />
+    <figcaption>
+      <span class="tag">Figure 3.13</span> Image d’entrée (contenu).
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/style.jpg" alt="Image de style" />
+    <figcaption>
+      <span class="tag">Figure 3.14</span> Image de style utilisée pour le transfert.
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/style_transfer_portrait.png" alt="Résultat style transfer" />
+    <figcaption>
+      <span class="tag">Figure 3.15</span> Résultat du transfert de style multi-résolution.
+    </figcaption>
+  </figure>
+</div>
+
+<h4>Discussion et interprétation</h4>
+
+<p>
+Le transfert de style multi-résolution fonctionne en séparant les informations selon les échelles spatiales :
+</p>
+
+<ul>
+  <li>
+    Les <b>basses fréquences</b> transportent principalement la couleur globale,
+    l’éclairage et les variations lentes d’intensité. Leur transfert modifie
+    l’ambiance visuelle de l’image.
+  </li>
+
+  <li>
+    Les <b>hautes fréquences</b> contiennent les contours et les détails fins.
+    Leur conservation permet de garder l’identité du visage et d’éviter
+    un effet de flou excessif.
+  </li>
+
+  <li>
+    L’utilisation des piles gaussiennes et laplaciennes permet de contrôler
+    séparément ces informations à différentes résolutions, ce qui produit
+    un résultat plus naturel qu’un simple mélange global.
+  </li>
+</ul>
+
+<p>
+Dans notre expérience, le transfert fonctionne particulièrement bien lorsque :
+</p>
+
+<ul>
+  <li>les deux portraits ont une orientation similaire,</li>
+  <li>les visages sont approximativement alignés,</li>
+  <li>le style possède une colorimétrie marquée.</li>
+</ul>
+
+<p>
+Les limites observées incluent :
+</p>
+
+<ul>
+  <li>des artefacts possibles si les images sont trop différentes,</li>
+  <li>une perte de détails si trop de niveaux de basses fréquences sont transférés,</li>
+  <li>une sensibilité à l’alignement du visage.</li>
+</ul>
+
+<p>
+Globalement, cette méthode démontre qu’un transfert de style visuel convaincant
+peut être obtenu uniquement à partir d’opérations de filtrage et de décomposition
+multi-échelle, sans utiliser de réseaux neuronaux.
+</p>
+ 
+</section>
+
+  <!-- ===================== SOURCES ===================== -->
+  <section id="sources">
+    <h2> Sources & références</h2>
+    <ul>
+      <li>Oliva, Torralba, Schyns — Hybrid Images (SIGGRAPH 2006). <span class="muted">(méthode images hybrides)</span></li>
+      <li>Burt & Adelson (1983) — Multiresolution blending. <span class="muted">(pyramides laplaciennes + mélange)</span></li>
+      <li>Shih et al. (SIGGRAPH 2014) — Portrait style transfer. <span class="muted">(inspiration crédit, approche multi-échelle)</span></li>
+      <li>
+        <b>Images Internet</b> :
+        <ul>
+          <li>https://www.wildlife-pictures-online.com/image-files/zebra_tgr-053m.jpg</li>
+            <li>https://www.terdav.com/Content/img/mag/vignettes/grande/1559.jpg</li>
+             <li>https://i.pinimg.com/736x/08/40/4a/08404aab71aa767b666f71788fa4e425.jpg</li>          
+            <li>https://i.pinimg.com/736x/da/24/09/da24095a996f6e97a6a4ca5909c56a6a.jpg</li>
+            <li>https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2c/3c/4b/47/caption.jpg?w=900&h=-1&s=1</li>
+             <li>https://images.pexels.com/photos/30635270/pexels-photo-30635270/free-photo-of-cute-domestic-cat-walking-outdoors-on-a-sunny-day.jpeg</li> 
+             <li>https://media.gettyimages.com/id/1422588433/fr/photo/portrait-dun-vrai-vieil-homme-%C3%A9motif.jpg?s=612x612&w=0&k=20&c=4CTfJYt4HDo9O690WsWqqjCpoDwjYaF20BE60DBwaJk=</li>
+            <li>https://fitnessforfreedom.com/wp-content/uploads/2016/11/Bodybuild.jpg</li>
+             <li>https://dogagingproject.org/_next/image?url=https%3A%2F%2Fcontent.dogagingproject.org%2Fwp-content%2Fuploads%2F2020%2F11%2Fhelena-lopes-S3TPJCOIRoo-unsplash-scaled.jpg&w=1200&q=75</li> 
+             <li>https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS74tB4J0cPHGtqYu5mqtDTFTbu079wBMVSuw&s</li>
+            <li>https://www.aperturee.com/cdn/shop/files/aperturee-cartoon-dog-house-lawn-sky-baby-shower-backdrop-608.jpg?v=1716262584</li>
+             <li>https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcSQw53W0N0X_akFxT9yjsCzqoGgzQhEAE-BSb1A4IiYIpQILurJ</li> 
+             <li>https://blog.nonepilepticseizures.com/wp-content/uploads/2020/10/facial-expressions.jpg</li>
+        </ul>
+      </li>
+    </ul>
+    
+  </section>
+
+  <!-- ===================== ASTUCES ===================== -->
+  <section id="astuces">
+    <h2> Astuces</h2>
+
+    <h3>A) Paramètres testés</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Expérience</th>
+          <th>Paramètres</th>
+          <th>Observation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Hybride Einstein–Marilyn</td>
+          <td>cutoff_low=7, cutoff_high=3, mode=mixed</td>
+          <td>Bon compromis : silhouette (low) lisible de loin, détails (high) visibles de près.</td>
+        </tr>
+        <tr>
+          <td>Blend irrégulier</td>
+          <td>levels=6, sigma=1.0</td>
+          <td>Transition douce, couture peu visible. </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>B) Quelques problèmes que j'ai rencontrés</h3>
+    <ul>
+      <li><b>Alignement couleur :</b> l’outil d’alignement initial attendait du 2D (gris) → on doit aligner en gris puis appliquer au RGB (warp).</li>
+      <li><b>Illustration 3×4 :</b> dépassement de cases matplotlib → on doit limiter le nombre de subplots ou utiliser une grille “figure10-like”.</li>
+      <li><b>Blend flou :</b> souvent causé par un masque non binaire/gris → on doit binariser le masque avant pyramid blending.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>
+      
+    </p>
+  </footer>
+
+</div>
+</body>
+</html>

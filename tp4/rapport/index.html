@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TP4 - Panoramas</title>
+
+    <style>
+        :root {
+            --primary: #1f3b5b;
+            --secondary: #355c7d;
+            --accent: #c97b63;
+            --text: #1f1f1f;
+            --muted: #666;
+            --bg: #f7f8fb;
+            --card: #ffffff;
+            --border: #d9dee7;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.75;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 40px 28px 60px 28px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 42px 36px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.2rem;
+        }
+
+        header p {
+            margin: 6px 0;
+            opacity: 0.96;
+        }
+
+        .section,
+        .toc {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 28px;
+            margin-bottom: 28px;
+        }
+
+        .section h2,
+        .toc h2 {
+            margin-top: 0;
+            color: var(--primary);
+            border-bottom: 2px solid #eef2f7;
+            padding-bottom: 8px;
+        }
+
+        h3 {
+            color: var(--secondary);
+            margin-top: 22px;
+            margin-bottom: 10px;
+        }
+
+        h4 {
+            color: var(--primary);
+            margin-top: 18px;
+            margin-bottom: 8px;
+        }
+
+        p {
+            margin: 12px 0;
+            text-align: justify;
+        }
+
+        ul {
+            margin-top: 8px;
+            margin-bottom: 14px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .ia {
+            background: #f9fbfd;
+            border-left: 5px solid var(--accent);
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin: 14px 0 18px 0;
+        }
+
+        .discussion,
+        .comparison,
+        .note {
+            background: #fbfcfe;
+            border-left: 5px solid var(--accent);
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-top: 14px;
+        }
+
+        .gallery-1,
+        .gallery-2,
+        .gallery-3 {
+            display: grid;
+            gap: 18px;
+            margin: 18px 0 10px 0;
+        }
+
+        .gallery-1 {
+            grid-template-columns: 1fr;
+        }
+
+        .gallery-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .gallery-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        figure {
+            margin: 0;
+            background: #fcfcfd;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+        }
+
+        figcaption {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 0.93rem;
+            text-align: center;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 14px;
+        }
+
+        .comparison-grid>div {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            background: #fff;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 14px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background: white;
+        }
+
+        th,
+        td {
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #eef2f7;
+            color: var(--primary);
+        }
+
+        code {
+            background: #eef2f7;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.95em;
+        }
+
+        .footer {
+            color: var(--muted);
+            text-align: center;
+            padding: 20px 0 8px 0;
+            font-size: 0.92rem;
+        }
+
+        .cmd {
+            background: #e2e8f0;
+            color: #0f172a;
+
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-family: Consolas, monospace;
+            font-size: 0.9rem;
+            margin: 10px 0 18px 0;
+            overflow-x: auto;
+        }
+
+        @media (max-width: 950px) {
+
+            .gallery-2,
+            .gallery-3,
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page {
+                padding: 20px 12px 40px 12px;
+            }
+
+            header {
+                padding: 28px 18px;
+            }
+
+            header h1 {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+
+        <header>
+            <h1>TP4 — Panoramas</h1>
+            <p><strong>Cours :</strong> Photographie informatique</p>
+            <p><strong>Étudiant :</strong> Rayen JENHANI</p>
+        </header>
+
+        <section class="toc">
+            <h2>Table des matières</h2>
+            <ul>
+                <li>1. Introduction</li>
+                <li>2. Réchauffement</li>
+                <li>3. Appariement manuel</li>
+                <li>4. Appariement automatique</li>
+                <li>5. Mes images</li>
+                <li>6. Crédits supplémentaires</li>
+                <li>7. Conclusion générale</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2>1. Introduction</h2>
+
+
+
+            <p>
+                L’objectif de ce travail pratique est d’implémenter un pipeline complet de création de panoramas à
+                partir
+                d’images ayant des zones de chevauchement. Le problème consiste à aligner plusieurs vues dans un même
+                système de coordonnées afin de produire une mosaïque cohérente visuellement. Pour y parvenir, il faut
+                estimer des transformations géométriques entre images, définir un canevas global, déformer les images
+                dans le repère choisi, puis fusionner les résultats dans les zones de recouvrement.
+            </p>
+
+
+
+
+        </section>
+
+        <section class="section">
+            <h2>2. Réchauffement</h2>
+            <h4>Commande d'exécution :</h4>
+            <div class="cmd">
+                python main_rechauffement.py --input ..\images\0-Rechauffement/pouliot.jpg --output
+                outputs/rechauffement
+            </div>
+
+            <h3>2.1 Approche</h3>
+            <p>
+                La phase de réchauffement consiste à appliquer deux homographies, notées H1 et H2, à l’image
+                <code>pouliot.jpg</code>.
+            </p>
+
+            <h3>2.2 Résultats</h3>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/pouliot_H1.jpg" alt="Résultat H1 sur pouliot">
+                    <figcaption>Application de l’homographie H1 sur l’image <code>pouliot.jpg</code>.</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/pouliot_H2.jpg" alt="Résultat H2 sur pouliot">
+                    <figcaption>Application de l’homographie H2 sur l’image <code>pouliot.jpg</code>.</figcaption>
+                </figure>
+            </div>
+
+            <h3>2.3 Analyse et interprétation</h3>
+            <p>
+                Les deux résultats montrent que l’image est correctement reprojetée dans un nouveau repère sans être
+                coupée arbitrairement. Cela indique que le calcul du canevas global et le traitement des coordonnées
+                transformées sont cohérents.
+            </p>
+
+            <div class="discussion">
+                <strong>Conclusion de la section.</strong>
+                <p>
+                    La phase de réchauffement confirme que l’implémentation des homographies et du repositionnement dans
+                    un canevas élargi fonctionne comme prévu. Elle constitue donc une validation locale du noyau
+                    géométrique
+                    utilisé dans le reste du TP.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>3. Appariement manuel</h2>
+            <h4>Commandes d'exécution :</h4>
+            <div class="cmd">
+                python main_manuel.py --input_dir ../images/1-PartieManuelle/Serie1 --points_dir
+                ../images/1-PartieManuelle/Serie1/pts_serie1 --output outputs/manuel/serie1 --reference 1
+            </div>
+
+            <div class="cmd">
+                python main_manuel.py --input_dir ../images/1-PartieManuelle/Serie2 --output outputs/manuel/serie2
+                --reference 1 --interactive
+            </div>
+            <h3>3.1 Approche générale</h3>
+            <p>
+                Dans cette partie, les homographies ont été estimées à partir de points de correspondance manuels. Pour
+                la <code>Serie1</code>, les points fournis ont été utilisés. Pour les autres séries, les points ont été
+                identifiés manuellement. Cette approche permet de valider la logique complète de construction d’une
+                mosaïque
+                en supprimant la difficulté liée à la détection automatique de points d’intérêt.
+            </p>
+
+            <p>
+                Le pipeline suivi est le suivant : sélection ou chargement des correspondances, estimation de
+                l’homographie
+                entre images voisines, composition des transformations vers une image de référence, calcul d’un canevas
+                global, puis reprojection et fusion des images. Dans le cas manuel, la qualité finale dépend surtout de
+                la
+                précision des points choisis et de leur répartition spatiale dans l’image, c'est pourquoi j'ai essayé le
+                maximum de choisir des bonnes correspondances.
+            </p>
+
+            <h3>3.2 Serie1</h3>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/serie1_correspondences_pair_00.jpg" alt="Correspondances serie1 pair 00">
+                    <figcaption>Correspondances manuelles entre la première paire de la Serie1.</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/serie1_correspondences_pair_01.jpg" alt="Correspondances serie1 pair 01">
+                    <figcaption>Correspondances manuelles entre la deuxième paire de la Serie1.</figcaption>
+                </figure>
+            </div>
+            <div class="gallery-1">
+                <figure>
+                    <img src="./images/serie1_mosaic_manual.jpg" alt="Mosaïque manuelle serie1">
+                    <figcaption>Mosaïque manuelle finale pour la Serie1.</figcaption>
+                </figure>
+            </div>
+
+            <h4>Analyse</h4>
+            <p>
+                Pour la Serie1, le résultat obtenu est globalement satisfaisant. Comme les points étaient fournis, cette
+                série sert principalement à vérifier que l’algorithme de mosaïque fonctionne correctement lorsque les
+                correspondances sont fiables. L’alignement entre les images apparaît cohérent, ce qui valide
+                l’estimation
+                des homographies et leur composition vers l’image de référence.
+            </p>
+
+            <h3>3.3 Serie2</h3>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/serie2_correspondences_pair_00.jpg" alt="Correspondances serie2">
+                    <figcaption>Points de correspondance sélectionnés manuellement pour la Serie2.</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/serie2_mosaic_manual.jpg" alt="Mosaïque manuelle serie2">
+                    <figcaption>Mosaïque manuelle finale pour la Serie2.</figcaption>
+                </figure>
+            </div>
+
+            <h4>Analyse</h4>
+            <p>
+                Le résultat obtenu pour la Serie2 est satisfaisant au niveau global, car les deux images sont bien
+                replacées dans un même repère et les structures principales coïncident raisonnablement. En revanche,
+                la transition entre les images reste visible et certaines zones montrent les limites du modèle
+                projectif dans une scène présentant plusieurs profondeurs.
+            </p>
+
+            <h3>3.4 Serie3</h3>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/serie3_correspondences_pair_00.jpg" alt="Correspondances serie3 pair 00">
+                    <figcaption>Première paire de correspondances pour la Serie3.</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/serie3_correspondences_pair_01.jpg" alt="Correspondances serie3 pair 01">
+                    <figcaption>Deuxième paire de correspondances pour la Serie3.</figcaption>
+                </figure>
+            </div>
+            <div class="gallery-1">
+                <figure>
+                    <img src="./images/serie3_mosaic_manual.jpg" alt="Mosaïque manuelle serie3">
+                    <figcaption>Mosaïque manuelle finale pour la Serie3.</figcaption>
+                </figure>
+            </div>
+
+            <h4>Analyse</h4>
+            <p>
+                La mosaïque obtenue pour la Serie3 est globalement cohérente, car la structure principale de la scène,
+                notamment l’axe central du paysage enneigé, reste bien alignée d’une image à l’autre. Le panorama permet
+                donc de reconstituer correctement la vue générale, ce qui montre que les homographies estimées à partir
+                des points manuels sont raisonnablement bonnes.
+            </p>
+
+            <p>
+                Toutefois, plusieurs limites restent visibles. On distingue encore nettement les zones de superposition
+                entre les images, ce qui montre que le mélange utilisé ne suffit pas à masquer complètement les
+                transitions.
+                De plus, les bordures noires et certaines déformations aux extrémités indiquent que la transformation
+                projective entraîne un étalement important de la scène dans le canevas final.
+            </p>
+
+            <h3>3.5 Bilan général de la partie manuelle</h3>
+            <p>
+                L’appariement manuel a permis de valider correctement le pipeline de construction de mosaïques,
+                en particulier l’estimation des homographies et la reprojection des images dans un repère commun.
+                Lorsque les points de correspondance sont bien choisis et suffisamment répartis, les résultats
+                obtenus sont globalement cohérents et permettent de reconstruire la structure principale de la scène.
+            </p>
+
+            <p>
+                Cependant, cette approche présente plusieurs limites. Elle est fortement dépendante de la précision
+                des points sélectionnés, ce qui la rend sensible aux erreurs humaines. De plus, elle ne permet pas
+                de passer facilement à un grand nombre d’images et ne traite pas les problèmes de fusion dans les
+                zones de recouvrement, où les coutures restent visibles.
+            </p>
+
+            <div class="discussion">
+                <strong>Conclusion de la section.</strong>
+                <p>
+                    L’approche manuelle constitue une étape essentielle pour comprendre et valider les bases du recalage
+                    d’images. Elle permet d’obtenir des résultats corrects sur le plan géométrique, mais reste limitée
+                    en termes de scalabilité et de qualité visuelle finale. Ces limites motivent naturellement le
+                    passage
+                    à des méthodes automatiques plus robustes et mieux adaptées à des scénarios complexes.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>4. Appariement automatique</h2>
+            <h4>Commandes d'exécution :</h4>
+            <div class="cmd">
+                python main_automatique.py --input_dir ../images/2-PartieAutomatique/Serie1 --output outputs/auto/serie1
+                --reference 3
+            </div>
+
+            <div class="cmd">
+                python main_automatique.py --input_dir ../images/2-PartieAutomatique/Serie2 --output outputs/auto/serie2
+                --reference 1
+            </div>
+            <div class="cmd">
+                python main_automatique.py --input_dir ../images/2-PartieAutomatique/Serie3 --output outputs/auto/serie3
+                --reference 1
+            </div>
+
+            <h3>4.1 Approche générale</h3>
+            <p>
+                L’approche automatique repose sur la détection de points caractéristiques, leur description, puis leur
+                appariement entre images successives. Une transformation géométrique robuste est ensuite estimée par
+                RANSAC
+                afin de rejeter les correspondances erronées. Enfin, chaque image est reprojetée dans le repère de
+                l’image
+                de référence et fusionnée dans un canevas global.
+            </p>
+
+            <p>
+                Dans mon implémentation, la référence a été choisie près du centre de la séquence afin de limiter
+                l’accumulation des erreurs.
+            </p>
+
+            <h3>4.2 Serie1</h3>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/serie1_matches_pair_00.jpg" alt="Matches serie1 pair00">
+                    <figcaption>Appariements automatiques pour la première paire de la Serie1.</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/serie1_matches_pair_01.jpg" alt="Matches serie1 pair01">
+                    <figcaption>Appariements automatiques pour une autre paire de la Serie1.</figcaption>
+                </figure>
+            </div>
+            <div class="gallery-1">
+                <figure>
+                    <img src="./images/serie1_mosaic_automatic.jpg" alt="Mosaïque automatique serie1">
+                    <figcaption>Panorama automatique final pour la Serie1.</figcaption>
+                </figure>
+            </div>
+
+            <h4>Analyse</h4>
+            <p>
+                Le panorama automatique obtenu pour la Serie1 est globalement de bonne qualité, avec un alignement
+                cohérent des structures principales, notamment le pont et l’horizon. Les éléments dominants de la scène
+                sont bien superposés, ce qui indique que les correspondances détectées automatiquement et l’estimation
+                de l’homographie sont suffisamment robustes.
+            </p>
+
+            <p>
+                Cependant, certaines limites restent visibles. On observe encore des coutures verticales correspondant
+                aux zones de transition entre les images, ainsi que de légères différences d’intensité qui révèlent
+                l’utilisation d’un blending simple.
+            </p>
+
+            <h3>4.3 Serie2</h3>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/serie2_mosaic_automatic.jpg" alt="Mosaïque automatique serie2">
+                    <figcaption>Panorama automatique final pour la Serie2.</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/serie2_auto_01.jpg" alt="Étape intermédiaire serie2">
+                    <figcaption>Exemple d’une image reprojectée dans le canevas global.</figcaption>
+                </figure>
+            </div>
+
+            <h4>Analyse</h4>
+            <p>
+                Le panorama automatique de la Serie2 présente un alignement globalement cohérent, en particulier au
+                niveau
+                de la structure principale du paysage.
+            </p>
+            <p>Par contre, plusieurs imperfections sont visibles et la qualité du panorama est devenue moins bonne que
+                celle obtenue dans l'appariement manuel. On observe des zones de superposition marquées,
+                notamment autour du centre, ainsi que des transitions visibles entre les images, ce qui indique que
+                le blending utilisé reste basique. De plus, certaines déformations apparaissent dans les régions
+                proches,
+                comme la rambarde, qui subissent davantage les effets d’erreurs d’alignement dues aux variations de
+                profondeur.
+            </p>
+
+            <h3>4.4 Serie3</h3>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/serie3_mosaic_automatic.jpg" alt="Mosaïque automatique serie3">
+                    <figcaption>Panorama automatique final pour la Serie3.</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/serie3_auto_02.jpg" alt="Warped serie3">
+                    <figcaption>Illustration d’une étape intermédiaire de reprojection pour la Serie3.</figcaption>
+                </figure>
+            </div>
+
+            <h4>Analyse</h4>
+            <p>
+                Le panorama automatique de la Serie3 présente un alignement global plus difficile que dans les séries
+                précédentes. Bien que certaines structures soient approximativement alignées, le résultat final montre
+                des déformations importantes et des discontinuités visibles entre les images. Ces artefacts sont liés
+                au fait que les images sources ne sont pas prises avec un alignement horizontal constant, ce qui se
+                traduit par des variations importantes du déplacement vertical (dy).
+            </p>
+
+            <p>
+                L’hypothèse implicite d’une transformation relativement stable entre images successives est donc violée.
+                En conséquence, l’homographie estimée doit compenser à la fois des translations horizontales et des
+                variations verticales importantes, ce qui entraîne une distorsion globale du panorama. Les zones
+                proches,
+                comme le sol enneigé et les bancs, sont particulièrement affectées, car elles sont plus sensibles aux
+                erreurs de recalage.
+            </p>
+
+            <h3>4.5 Bilan général de la partie automatique</h3>
+            <p>
+                L’appariement automatique permet de générer des panoramas sans intervention manuelle, en s’appuyant sur
+                la détection et le matching de points caractéristiques. Lorsque les images respectent des conditions
+                favorables (bon recouvrement, faible variation de profondeur et rotation approximativement horizontale),
+                les résultats sont globalement satisfaisants et l’alignement des structures principales est cohérent.
+            </p>
+
+            <p>
+                Cependant, cette approche montre ses limites lorsque ces conditions ne sont pas respectées. Des
+                variations
+                importantes de perspective ou de déplacement vertical (dy) peuvent entraîner des déformations visibles
+                et un mauvais alignement. De plus, l’utilisation d’un blending simple laisse apparaître des coutures
+                dans les zones de recouvrement.
+            </p>
+
+            <div class="discussion">
+                <strong>Conclusion de la section.</strong>
+                <p>
+                    L’approche automatique constitue une solution efficace et scalable pour la génération de panoramas,
+                    mais sa performance dépend fortement des conditions de prise de vue et de la qualité des
+                    correspondances.
+                    Bien que les résultats soient globalement bons sur des scènes favorables, des améliorations comme un
+                    meilleur blending ou des modèles plus robustes sont nécessaires pour traiter des cas plus complexes.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>5. Mes images</h2>
+            <h4>Commandes d'exécution :</h4>
+            <div class="cmd">
+                python main_manuel.py --input_dir ../images/1-PartieManuelle/Serie1 --points_dir
+                ../images/1-PartieManuelle/Serie1/pts_serie1 --output outputs/manuel/serie1 --reference 1
+            </div>
+
+            <div class="cmd">
+                python main_automatique.py --input_dir ../images/mesImages/scene1 --output outputs/scene1 --reference 2
+            </div>
+
+            <p>
+                Dans cette section, l’algorithme automatique de génération de mosaïques est appliqué à deux scènes
+                capturées personnellement sans trépied. Pour chaque scène, nous présentons les images sources utilisées
+                ainsi
+                que le panorama final obtenu, puis nous analysons la qualité des résultats.
+            </p>
+
+            <h3>5.1 Scène personnelle 1</h3>
+
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/scene11.jpg">
+                    <figcaption>Image 1</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/scene12.jpg">
+                    <figcaption>Image 2</figcaption>
+                </figure>
+            </div>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/scene13.jpg">
+                    <figcaption>Image 3</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/scene14.jpg">
+                    <figcaption>Image 4</figcaption>
+                </figure>
+            </div>
+
+            <div class="gallery-1">
+                <figure>
+                    <img src="./images/scene1_mosaic_automatic.jpg">
+                    <figcaption>Panorama automatique obtenu pour la scène 1.</figcaption>
+                </figure>
+            </div>
+
+            <div class="discussion">
+                <strong>Analyse.</strong>
+                <p>
+                    Le panorama obtenu pour la scène 1 présente un alignement global correct des structures principales,
+                    notamment les bâtiments, les voitures et les lignes du sol. L’algorithme automatique parvient donc à
+                    estimer une homographie cohérente permettant de replacer les images dans un même repère.
+                </p>
+
+                <p>
+                    Cependant, plusieurs imperfections sont visibles. On observe une zone de superposition marquée au
+                    centre,
+                    où les deux images restent partiellement visibles, ce qui indique que le blending utilisé ne
+                    fusionne pas
+                    correctement les intensités. De plus, certaines déformations apparaissent dans les structures
+                    proches,
+                    notamment la rampe et les escaliers à droite, qui sont sensibles aux effets de perspective et à la
+                    variation de profondeur.
+                </p>
+
+                <p>
+                    La présence de bordures noires et la forme incurvée du panorama montrent également l’effet cumulatif
+                    des
+                    transformations projectives.
+                </p>
+            </div>
+
+
+            <h3>5.2 Scène personnelle 2</h3>
+
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/scene21.jpg">
+                    <figcaption>Image 1</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/scene22.jpg">
+                    <figcaption>Image 2</figcaption>
+                </figure>
+            </div>
+            <div class="gallery-3">
+                <figure>
+                    <img src="./images/scene23.jpg">
+                    <figcaption>Image 3</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/scene24.jpg">
+                    <figcaption>Image 4</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/scene25.jpg">
+                    <figcaption>Image 5</figcaption>
+                </figure>
+            </div>
+
+            <div class="gallery-1">
+                <figure>
+                    <img src="./images/mosaic_automatic_scene2.jpg">
+                    <figcaption>Panorama automatique obtenu pour la scène 2.</figcaption>
+                </figure>
+            </div>
+
+            <div class="discussion">
+                <strong>Analyse.</strong>
+                <p>
+                    Le panorama obtenu pour la scène 2 présente un alignement global acceptable, notamment au niveau des
+                    bâtiments et du sol enneigé. L’algorithme automatique parvient à reconstruire la structure générale
+                    de la scène, ce qui indique que les correspondances détectées sont globalement cohérentes.
+                </p>
+
+                <p>
+                    Cependant, une erreur notable apparaît au niveau de l’arbre situé à droite. On observe une mauvaise
+                    superposition de cet élément, avec un décalage visible entre les deux images. Ce problème est
+                    typique
+                    des scènes présentant des objets proches et une variation de profondeur importante.
+                    L’homographie, qui suppose une transformation globale unique, ne peut pas modéliser correctement ces
+                    différences locales.
+                </p>
+
+                <p>
+                    De plus, les transitions entre les images restent visibles au centre, ce qui révèle un blending
+                    simple.
+                    Les bordures noires et la déformation globale du panorama montrent également l’effet cumulatif des
+                    transformations projectives.
+                </p>
+
+
+
+            </div>
+
+            <h3>5.3 Conclusion.</h3>
+            <p>
+                Bien que les deux panoramas soientt globalement reconstruits, la présence d’artefacts locaux met en
+                évidence les limites du modèle utilisé dans des scènes avec forte profondeur. Cette
+                situation souligne l’importance de conditions de capture adaptées ou de méthodes plus avancées pour
+                gérer la parallaxe et améliorer la qualité du résultat final.
+            </p>
+
+        </section>
+
+        <section class="section">
+            <h2>6. Crédits supplémentaires</h2>
+
+            <h3>6.1 Mélange d’images prises à des moments différents (matin / jour / nuit) — 5 %</h3>
+            <h4>Commande d'exécution :</h4>
+            <div class="cmd">
+                python main_automatique.py --input_dir ../images/melange --output outputs/melange --reference 1
+            </div>
+
+
+            <p>
+                Dans ce crédit supplémentaire, nous avons évalué la robustesse du pipeline de mosaïque sur des images
+                capturées à des moments très différents de la journée : le matin (≈ 6h), en plein jour et la nuit.
+                Ce scénario est particulièrement exigeant, car il combine des variations importantes d’illumination,
+                de couleurs et de contraste, tout en conservant une géométrie similaire.
+            </p>
+
+            <div class="comparison-grid">
+                <div>
+                    <h4>Jour</h4>
+                    <figure>
+                        <img src="./images/day.jpg">
+                        <figcaption>Image prise en plein jour.</figcaption>
+                    </figure>
+                </div>
+
+                <div>
+                    <h4>Matin (faible luminosité)</h4>
+                    <figure>
+                        <img src="./images/morning.jpg">
+                        <figcaption>Image prise tôt le matin (~6h).</figcaption>
+                    </figure>
+                </div>
+
+                <div>
+                    <h4>Nuit</h4>
+                    <figure>
+                        <img src="./images/night.jpg">
+                        <figcaption>Image prise de nuit avec éclairage artificiel.</figcaption>
+                    </figure>
+                </div>
+            </div>
+
+            <div class="gallery-1">
+                <figure>
+                    <img src="./images/melange_final.jpg">
+                    <figcaption>Panorama résultant du mélange des trois images (jour / matin / nuit).</figcaption>
+                </figure>
+            </div>
+
+            <div class="discussion">
+                <strong>Analyse.</strong>
+                <p>
+                    Le résultat montre que l’alignement géométrique reste globalement correct malgré les fortes
+                    variations
+                    d’éclairage. Les structures principales (arbres, route, bâtiments) sont bien positionnées, ce qui
+                    confirme la robustesse des descripteurs utilisés pour détecter et apparier les points
+                    caractéristiques.
+                </p>
+
+                <p>
+                    En revanche, les différences photométriques sont très marquées. On observe des transitions visibles
+                    entre les zones correspondant aux différentes périodes de la journée : teintes froides et bleutées
+                    le matin, couleurs neutres en journée, et teintes chaudes dues à l’éclairage artificiel la nuit.
+                    Ces variations rendent les coutures particulièrement perceptibles.
+                </p>
+
+                <p>
+                    Le blending simple utilisé (moyenne) n’est pas suffisant pour homogénéiser ces différences
+                    d’intensité
+                    et de couleur. Il en résulte un panorama visuellement hétérogène, où chaque image conserve son
+                    identité lumineuse.
+                </p>
+            </div>
+
+            <div class="discussion">
+                <strong>Conclusion.</strong>
+                <p>
+                    Cette expérience montre que la qualité d’un panorama dépend non seulement de l’alignement
+                    géométrique,
+                    mais aussi fortement du modèle de fusion photométrique. Dans des conditions extrêmes comme
+                    matin/jour/nuit, des techniques plus avancées (pyramides laplaciennes, correction d’exposition ou
+                    normalisation des couleurs) sont nécessaires pour obtenir un rendu visuellement cohérent.
+                </p>
+            </div>
+
+            <h3>6.2 Meilleur mélange par pyramide laplacienne — 10 %</h3>
+            <h4>Commande d'exécution :</h4>
+            <div class="cmd">
+                python main_bonus_blending.py --input_dir ../images/2-PartieAutomatique/Serie1 --output
+                outputs/bonus_blend/serie1 --reference 3
+            </div>
+
+
+            <div class="comparison-grid">
+                <div>
+                    <h4>Avant : mélange par moyenne</h4>
+                    <figure>
+                        <img src="./images/panorama_average.jpg" alt="Blend moyen">
+                        <figcaption>Résultat obtenu avec un mélange par moyenne simple.</figcaption>
+                    </figure>
+                </div>
+                <div>
+                    <h4>Après : mélange par pyramide</h4>
+                    <figure>
+                        <img src="./images/panorama_pyramid_blend.jpg" alt="Blend pyramidal">
+                        <figcaption>Résultat obtenu avec un mélange par pyramide laplacienne.</figcaption>
+                    </figure>
+                </div>
+            </div>
+
+            <p>
+                Le blending par moyenne simple a tendance à rendre les coutures visibles et à introduire des artefacts
+                dans les zones de recouvrement, particulièrement lorsque les images présentent des différences locales
+                de luminosité ou de contenu. Le blending par pyramides laplaciennes améliore nettement la continuité
+                visuelle,
+                car il permet de fusionner différemment les basses et hautes fréquences.
+            </p>
+
+            <div class="discussion">
+                <strong>Avantage démontré.</strong>
+                <p>
+                    L’avantage principal de la pyramide laplacienne est la réduction des transitions abruptes. Le
+                    panorama
+                    résultant du pont est plus naturel, plus homogène, et les changements entre images sont moins
+                    perceptibles.
+                    Ce bonus apporte donc une amélioration visuelle concrète et immédiatement observable.
+                </p>
+            </div>
+
+            <h3>6.3 Détection et description multi-échelles — 5 %</h3>
+            <h4>Commande d'exécution :</h4>
+            <div class="cmd">
+                python main_bonus_multiscale.py --image ../images/2-PartieAutomatique/Serie1/goldengate-00.png --output
+                outputs/multiscale
+            </div>
+            <div class="gallery-1">
+                <figure>
+                    <img src="./images/multiscale_features.png" alt="Points multi-échelles">
+                    <figcaption>
+                        Visualisation des points caractéristiques d'une image, détectés à différentes échelles.
+                        Les couleurs correspondent aux différentes échelles de détection.
+                    </figcaption>
+                </figure>
+            </div>
+            <h4>Commande d'exécution :</h4>
+            <div class="cmd">
+                python main_bonus_compare_multiscale.py --img1 ../images/2-PartieAutomatique/Serie2/IMG_2415.JPG --img2
+                ../images/2-PartieAutomatique/Serie2/IMG_2416.JPG --output outputs/compare_multiscale
+            </div>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/matches_mono_echelle.png" alt="Matches mono-échelle">
+                    <figcaption>Correspondances obtenues avec une approche mono-échelle.</figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/matches_multi_echelle.png" alt="Matches multi-échelles">
+                    <figcaption>Correspondances obtenues avec une approche multi-échelles.</figcaption>
+                </figure>
+            </div>
+
+            <div class="gallery-1">
+                <figure>
+                    <img src="./images/comparaison_barres.png" alt="Comparaison barres multiscale">
+                    <figcaption>Comparaison quantitative entre l’approche mono-échelle et multi-échelles.</figcaption>
+                </figure>
+            </div>
+
+            <p>
+                La détection multi-échelle ne se limite pas à une simple
+                visualisation plus riche, mais améliore potentiellement la robustesse des correspondances. L’idée est
+                qu’en détectant des structures à différentes tailles, on augmente les chances d’obtenir des points
+                utiles
+                dans des régions où une seule échelle serait insuffisante.
+            </p>
+
+            <div class="discussion">
+                <strong>Démonstration de l’utilité.</strong>
+                <p>
+                    L’intérêt de l’approche multi-échelle est démontré si le nombre de matches et surtout le nombre
+                    d’inliers
+                    RANSAC augmentent par rapport à la version mono-échelle. Dans ce cas, cela signifie que l’ensemble
+                    de
+                    points détectés est plus informatif pour l’estimation géométrique. Ce bonus apporte donc une
+                    amélioration
+                    de robustesse plutôt qu’une simple différence visuelle.
+                </p>
+            </div>
+
+            <h3>6.4 Comparaison d’autres détecteurs et descripteurs — 10 %</h3>
+            <h4>Commande d'exécution :</h4>
+            <div class="cmd">
+                python main_bonus_compare_features.py --img1 ../images/2-PartieAutomatique/Serie1/goldengate-00.png
+                --img2 ../images/2-PartieAutomatique/Serie1/goldengate-01.png --output outputs/compare_features
+            </div>
+            <p>Pour faire la comparaison, on a testé les performances sur ces deux images ci-dessous : </p>
+            <div class="gallery-2">
+                <figure>
+                    <img src="./images/goldengate-00.png" alt="image1">
+                    <figcaption>Première image prise à partir des images fournies de la série1 de la partie automatique.
+                    </figcaption>
+                </figure>
+                <figure>
+                    <img src="./images/goldengate-01.png" alt="image2">
+                    <figcaption>Deuxième image prise à partir des images fournies de la série1 de la partie automatique.
+                    </figcaption>
+                </figure>
+            </div>
+            <div class="gallery-1">
+                <figure>
+                    <img src="./images/capture.jpg" alt="Comparaison feature methods">
+                    <figcaption>Capture du console (terminal) illustrant une comparaison entre différentes méthodes.
+                    </figcaption>
+                </figure>
+            </div>
+
+            <p>
+                En plus de SIFT, d’autres méthodes ont été étudiées afin de comparer leurs performances dans le cadre
+                du recalage d’images pour la construction de panoramas. Les approches considérées incluent SIFT, ORB
+                ainsi que Harris+BRIEF. L’analyse repose ici sur des mesures quantitatives, notamment le nombre de
+                points
+                détectés, le nombre de correspondances, le nombre d’inliers après RANSAC, ainsi que le temps
+                d’exécution.
+            </p>
+
+
+
+            <div class="discussion">
+                <strong>Analyse des résultats.</strong>
+                <p>
+                    - Les résultats montrent clairement que SIFT fournit le plus grand nombre de correspondances
+                    fiables,
+                    avec 1028 matches dont 982 inliers après RANSAC, ce qui indique une très grande robustesse.
+                    Cependant, cette performance s’accompagne d’un coût computationnel plus élevé (environ 2.77
+                    secondes).
+                </p>
+
+                <p>
+                    - ORB offre un compromis intéressant entre vitesse et performance. Bien qu’il détecte moins de
+                    points
+                    et produise moins d’inliers (234), son temps d’exécution est significativement plus faible. Il reste
+                    donc adapté à des applications temps réel ou à des scènes moins complexes.
+                </p>
+
+                <p>
+                    - Harris + BRIEF est la méthode la plus rapide (0.12 seconde), mais également la moins performante
+                    en
+                    termes de correspondances et d’inliers. Le faible nombre de points détectés et la réduction du
+                    nombre
+                    de matches limitent la qualité de l’estimation géométrique, ce qui peut dégrader le panorama final.
+                </p>
+            </div>
+
+            <div class="discussion">
+                <strong>Conclusion sur la comparaison.</strong>
+                <p>
+                    Cette comparaison confirme qu’il existe un compromis clair entre robustesse et efficacité.
+                    SIFT est la méthode la plus fiable pour obtenir des panoramas de haute qualité, en particulier
+                    dans des scènes complexes. ORB constitue un bon compromis lorsque le temps de calcul est un facteur
+                    important. Enfin, Harris+BRIEF, bien que très rapide, reste limité pour des tâches nécessitant
+                    une grande précision géométrique.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>7. Conclusion générale</h2>
+
+            <p>
+                Ce travail a permis d’implémenter et d’analyser un pipeline complet de génération de panoramas, allant
+                du recalage manuel à l’appariement automatique. Les résultats obtenus confirment que l’homographie est
+                un modèle efficace pour aligner plusieurs images présentant un recouvrement suffisant, et que le choix
+                des correspondances joue un rôle central dans la qualité du panorama final.
+            </p>
+
+
+        </section>
+
+
+
+    </div>
+</body>
+
+</html>

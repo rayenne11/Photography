@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TP5 — Synthèse d’images génératives et inpainting avec des modèles de diffusion</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #18212f;
+      --muted: #5f6b7a;
+      --line: #e6ebf2;
+      --accent: #5b7cfa;
+      --accent-2: #7b61ff;
+      --accent-3: #22c1c3;
+      --shadow: 0 12px 30px rgba(19, 31, 55, 0.08);
+      --shadow-soft: 0 8px 18px rgba(16, 24, 40, 0.04);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(123, 97, 255, 0.10), transparent 26%),
+        radial-gradient(circle at top left, rgba(34, 193, 195, 0.10), transparent 28%),
+        var(--bg);
+      line-height: 1.65;
+    }
+
+    .container {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 60px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 34px;
+      padding: 44px 42px;
+      color: white;
+      background: linear-gradient(135deg, #2b4df0 0%, #6a4cff 52%, #11b7d2 100%);
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.10);
+      filter: blur(8px);
+    }
+
+    .hero::before {
+      width: 280px;
+      height: 280px;
+      right: -80px;
+      top: -90px;
+    }
+
+    .hero::after {
+      width: 220px;
+      height: 220px;
+      left: -70px;
+      bottom: -90px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .hero .subtitle {
+      max-width: 860px;
+      margin: 0 0 20px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.05rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1.1fr;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .hero-meta,
+    .hero-summary {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 18px 20px;
+    }
+
+    .hero-meta dl {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 6px 12px;
+      margin: 0;
+    }
+
+    .hero-meta dt {
+      font-weight: 700;
+      opacity: 0.96;
+    }
+
+    .hero-meta dd {
+      margin: 0;
+      opacity: 0.96;
+    }
+
+    nav {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      margin: 0 0 28px;
+      background: rgba(245, 247, 251, 0.86);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(16, 24, 40, 0.04);
+      border-radius: 20px;
+      padding: 10px;
+    }
+
+    nav .nav-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid var(--line);
+      font-size: 0.95rem;
+      transition: 0.2s ease;
+    }
+
+    nav a:hover {
+      border-color: rgba(91, 124, 250, 0.40);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.5rem, 2vw, 2rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(91, 124, 250, 0.14), rgba(34, 193, 195, 0.12));
+      color: #2743bc;
+      border: 1px solid rgba(91, 124, 250, 0.18);
+    }
+
+    .lead {
+      color: var(--muted);
+      margin: 0 0 16px;
+      font-size: 1rem;
+    }
+
+    .two-col,
+    .three-col {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .three-col {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .mini-card {
+      background: linear-gradient(180deg, #fff 0%, #fafcff 100%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .mini-card h3,
+    .mini-card h4 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .gallery {
+      display: grid;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .gallery.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gallery.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .gallery figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-self: start;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      height: auto;
+      min-height: 100%;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .gallery figure img,
+    .gallery figure .placeholder {
+      display: block;
+      width: 100%;
+      flex-shrink: 0;
+      background: #eef2f8;
+    }
+
+    .gallery figure img {
+      height: auto;
+      max-height: none;
+      min-height: 0;
+      object-fit: contain;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef3f9 100%);
+    }
+
+    .gallery figure .placeholder {
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      font-weight: 600;
+      color: #516173;
+      background:
+        linear-gradient(135deg, rgba(91, 124, 250, 0.10), rgba(123, 97, 255, 0.08)),
+        repeating-linear-gradient(45deg,
+          rgba(255, 255, 255, 0.85),
+          rgba(255, 255, 255, 0.85) 14px,
+          rgba(241, 245, 251, 0.85) 14px,
+          rgba(241, 245, 251, 0.85) 28px);
+    }
+
+    .gallery figure figcaption {
+      display: block;
+      flex: 0 0 auto;
+      padding: 14px 16px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      border-top: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      white-space: normal;
+      word-break: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .gallery figure figcaption strong {
+      color: var(--text);
+    }
+
+    .gallery figure figcaption code {
+      font-size: 0.9em;
+      background: rgba(91, 124, 250, 0.08);
+      color: #2743bc;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    .discussion,
+    .comparison,
+    .ai-box,
+    .code-box {
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-top: 18px;
+      border: 1px solid var(--line);
+    }
+
+    .discussion {
+      background: linear-gradient(180deg, rgba(91, 124, 250, 0.06), rgba(91, 124, 250, 0.02));
+    }
+
+    .comparison {
+      background: linear-gradient(180deg, rgba(34, 193, 195, 0.07), rgba(34, 193, 195, 0.03));
+    }
+
+    .ai-box {
+      background: linear-gradient(180deg, rgba(123, 97, 255, 0.07), rgba(123, 97, 255, 0.03));
+    }
+
+    .code-box {
+      background: #101828;
+      color: #d1d9e6;
+      overflow: auto;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fbff;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .equation {
+      margin: 14px 0;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #f7f9fd;
+      border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow: auto;
+    }
+
+    ul.tight,
+    ol.tight {
+      margin-top: 10px;
+      padding-left: 20px;
+    }
+
+    ul.tight li,
+    ol.tight li {
+      margin-bottom: 8px;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 980px) {
+
+      .hero-grid,
+      .two-col,
+      .three-col,
+      .gallery.cols-2,
+      .gallery.cols-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        width: min(100% - 24px, 1200px);
+      }
+
+      .section-card {
+        padding: 22px;
+      }
+
+      .hero {
+        padding: 30px 24px;
+      }
+
+      .hero-meta dl {
+        grid-template-columns: 120px 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <h1>TP5 — Synthèse d’images génératives et inpainting avec des modèles de diffusion</h1>
+          <p class="subtitle">
+            Rapport détaillé portant sur la génération texte-vers-image, le guidage sans classifieur,
+            l’inpainting latent, la suppression et le remplacement d’objets, ainsi que la visualisation des étapes de
+            diffusion.
+            Le document présente aussi les crédits supplémentaires implémentés : génération automatique de masques,
+            anonymisation de foule, adoucissement de masque et outpainting.
+          </p>
+        </div>
+        <div class="hero-meta">
+          <dl>
+            <dt>Cours</dt>
+            <dd>Photographie algorithmique — TP5</dd>
+            <dt>Niveau</dt>
+            <dd>Cycles supérieurs (maîtrise)</dd>
+            <dt>Étudiant</dt>
+            <dd>Rayen Jenhani</dd>
+            <dt>Modèle</dt>
+            <dd>nota-ai/bk-sdm-small-2m</dd>
+            <dt>Pipeline</dt>
+            <dd>Stable Diffusion + scheduler DPM-Solver + VAE latent</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="hero-summary" style="margin-top:18px;">
+        <strong>Résumé.</strong> Ce travail étudie le comportement d’un modèle de diffusion compressé sur processeur,
+        puis étend le code de départ pour supporter l’inpainting via réinjection des latents de l’image originale dans
+        les zones non masquées.
+        L’étude montre que la qualité finale dépend conjointement de l’échelle de guidage, de la précision du masque, de
+        la formulation du prompt et de la cohérence du contexte visuel.
+      </div>
+    </header>
+
+    <nav>
+      <div class="nav-wrap">
+        <a href="#section1">1. Configuration & génération</a>
+        <a href="#section2">2. Guidage sans classifieur</a>
+        <a href="#section3">3. Implémentation de l’inpainting</a>
+        <a href="#section4">4. Suppression d’objets</a>
+        <a href="#section5">5. Remplacement d’objets</a>
+        <a href="#section6">6. Étapes de diffusion</a>
+        <a href="#bonus">Crédits supplémentaires</a>
+      </div>
+    </nav>
+
+    <section id="section1" class="section-card">
+      <div class="section-head">
+        <h2>1. Configuration et génération</h2>
+      </div>
+      <p class="lead">
+        Cette première partie vérifie la mise en place de l’environnement, le chargement du modèle de diffusion compact
+        et
+        la capacité du pipeline minimal à produire une image cohérente à partir d’un prompt textuel.
+      </p>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>Informations système</h3>
+          <table>
+            <tr>
+              <th>Élément</th>
+              <th>Valeur</th>
+            </tr>
+            <tr>
+              <td>Système d’exploitation</td>
+              <td>Windows 11</td>
+            </tr>
+            <tr>
+              <td>Processeur</td>
+              <td>i7-12700H</td>
+            </tr>
+            <tr>
+              <td>GPU</td>
+              <td>RTX 4050</td>
+            </tr>
+            <tr>
+              <td>RAM</td>
+              <td>16 GB</td>
+            </tr>
+            <tr>
+              <td>Temps moyen de génération</td>
+              <td>180 secondes</td>
+            </tr>
+            <tr>
+              <td>Nombre d’étapes</td>
+              <td>25 à 30 selon les expériences</td>
+            </tr>
+          </table>
+        </div>
+        <div class="mini-card">
+          <h3>Commentaires méthodologiques</h3>
+          <ul class="tight">
+            <li>Le modèle utilisé est <strong>bk-sdm-small-2m</strong>, choisi pour sa compacité et son exécution légère
+              sur la machine.</li>
+            <li>Le scheduler utilisé est <strong>DPMSolverMultistepScheduler</strong>, plus efficace que la procédure
+              DDPM standard pour un faible nombre d’itérations.</li>
+            <li>Le générateur pseudo-aléatoire est initialisé avec une graine fixe afin de rendre les comparaisons
+              reproductibles.</li>
+            <li>Les prompts ont été testés en variant à la fois leur spécificité sémantique et le niveau de contrainte
+              imposé au modèle.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/example.png" alt="Image générée à partir du prompt : a horse on Mars">
+          <figcaption>
+            <strong>Exemple 1 — <code>a horse on Mars</code>.</strong>
+            Le modèle génère une scène martienne crédible avec une palette rouge-orangé cohérente. La composition reste
+            simple, mais l’adhérence sémantique au prompt est bonne : on distingue clairement le cheval, le cavalier et
+            l’environnement désertique.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/bike.png" alt="Image générée à partir du prompt : a bike in a public park">
+          <figcaption>
+            <strong>Exemple 2 — <code>a bike in a public park</code>.</strong>
+            Cette génération présente une bicyclette placée dans un parc urbain avec végétation et arrière-plan
+            architectural. Le rendu est globalement réaliste, malgré une petite déformation au niveau de la
+            bicyclette,avec une bonne profondeur de scène et une cohérence visuelle satisfaisante entre l’objet
+            principal et son environnement.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/bird.png"
+            alt="Image générée à partir du prompt : a tropical bird sitting on a branch of a tree">
+          <figcaption>
+            <strong>Exemple 3 — <code>a tropical bird sitting on a branch of a tree</code>.</strong>
+            Le modèle produit une image colorée et visuellement marquante. L’oiseau est bien centré et correspond bien
+            au prompt. On remarque toutefois une saturation assez forte des couleurs et une stylisation plus prononcée
+            que dans les scènes photoréalistes.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/landscape.png"
+            alt="Image générée à partir du prompt : a beautiful landscape with a golden sunset over mountains">
+          <figcaption>
+            <strong>Exemple 4 — <code>a beautiful landscape with a golden sunset over mountains</code>.</strong>
+            La scène obtenue illustre bien un paysage montagneux au coucher du soleil. L’éclairage doré sur les reliefs
+            est particulièrement réussi et montre que le modèle capture bien les ambiances globales et les contrastes de
+            lumière.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/voiture.png" alt="Image générée à partir du prompt : a flying car over a city">
+          <figcaption>
+            <strong>Exemple 5 — <code>a flying car over a city</code>.</strong>
+            L’image traduit correctement l’idée d’un véhicule volant au-dessus d’un environnement urbain dense. La scène
+            est cohérente avec le prompt, bien que l’objet généré se rapproche davantage d’un avion futuriste que d’une
+            voiture volante au sens strict, ce qui illustre une limite d’interprétation du modèle.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/dog.png"
+            alt="Image générée à partir du prompt : a little girl playing with her dog in a park">
+          <figcaption>
+            <strong>Exemple 6 — <code>a little girl playing with her dog in a park</code>.</strong>
+            La génération respecte bien le contenu demandé, avec deux sujets clairement identifiables dans un parc. La
+            scène est naturelle et lisible, même si certains détails anatomiques ou proportions peuvent paraître
+            légèrement artificiels au niveeau des visages.
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="discussion">
+        <h3>Analyse</h3>
+        <p>
+          Les résultats obtenus montrent que le modèle compact <code>bk-sdm-small-2m</code> est capable de produire
+          rapidement des images variées à partir de descriptions textuelles simples. Les scènes globales, comme les
+          paysages ou les environnements naturels, sont généralement bien rendues, avec une composition crédible et une
+          bonne cohérence des couleurs. Les prompts <em>a beautiful landscape with a golden sunset over mountains</em>
+          et <em>a bike in a public park</em> donnent par exemple des résultats visuellement convaincants, avec une
+          structure claire et un contexte facilement interprétable.
+        </p>
+        <p>
+          En revanche, lorsque le prompt implique des concepts plus complexes ou ambigus, comme <em>a flying car over a
+            city</em>, le modèle tend à produire une approximation sémantique plutôt qu’une correspondance exacte. Ici,
+          l’objet généré évoque davantage un aéronef futuriste qu’une véritable voiture volante. De même, les scènes
+          contenant des êtres vivants, comme l’oiseau tropical ou la petite fille avec son chien, restent plausibles,
+          mais peuvent présenter localement des artefacts de texture, de proportions ou une saturation excessive.
+        </p>
+        <p>
+          Ces expériences confirment que la qualité dépend fortement de la précision du prompt. Des prompts courts et
+          bien ciblés permettent souvent d’obtenir une scène fidèle, tandis que des concepts plus originaux ou hybrides
+          révèlent les limites du modèle.
+        </p>
+      </div>
+
+    </section>
+
+    <section id="section2" class="section-card">
+      <div class="section-head">
+        <h2>2. Guidage sans classifieur (Classifier-Free Guidance)</h2>
+      </div>
+      <p class="lead">
+        Cette section étudie l’influence de l’échelle de guidage <em>guidance scale</em> sur l’équilibre entre fidélité
+        au prompt et qualité visuelle.
+      </p>
+
+      <div class="equation">
+        ε_guidé = ε_incond + s · (ε_cond − ε_incond)
+      </div>
+
+      <div class="mini-card">
+        <h3>Interprétation</h3>
+        <p>
+          Lorsque <code>s = 1</code>, la prédiction guidée devient identique à la prédiction conditionnée pure, car le
+          terme de différence
+          entre les branches conditionnelle et inconditionnelle n’est ni amplifié ni atténué. Pour
+          <code>s &lt; 1</code>, l’effet du prompt est réduit,
+          ce qui tend à favoriser la diversité ou des résultats plus neutres. Pour <code>s &gt; 1</code>, le prompt est
+          renforcé, mais des valeurs trop élevées peuvent produire des artéfacts,
+          une saturation excessive ou des formes incohérentes.
+        </p>
+      </div>
+
+      <div class="gallery cols-2">
+        <figure>
+          <img src="./images/cfg_grid.png"
+            alt="Grille de comparaison des valeurs de guidance scale pour le prompt a horse on Mars">
+          <figcaption>
+            <strong>Grille CFG — prompt <code>a horse on Mars</code>.</strong>
+            Comparaison visuelle réalisée avec une même graine et différentes valeurs de
+            guidance scale. La grille met en évidence l’évolution progressive entre une génération peu contrainte, où le
+            prompt est peu respecté, et une génération fortement contrainte, où apparaissent des artéfacts visuels, une
+            saturation excessive et des déformations marquées.
+          </figcaption>
+          <div class="code-box">
+      <pre>python tp5_completed.py cfg --prompt "a horse on Mars" --steps 10 </pre>
+      </div>
+        </figure>
+
+        <div class="mini-card">
+          <h3>Observations expérimentales</h3>
+          <table>
+            <tr>
+              <th>Guidance</th>
+              <th>Observation sur les résultats obtenus</th>
+            </tr>
+            <tr>
+              <td>0.0 à 0.5</td>
+              <td>
+                Le prompt influence très peu la génération. Les images produites restent difficiles à interpréter : la
+                scène martienne n’est pas encore clairement formée et la structure du cheval ou du cavalier demeure très
+                instable.
+              </td>
+            </tr>
+            <tr>
+              <td>1.0</td>
+              <td>
+                La scène devient plus lisible, mais le contenu reste encore ambigu. Le cheval et le cavalier commencent
+                à émerger, sans pour autant présenter une forme bien définie ni une bonne cohérence globale.
+              </td>
+            </tr>
+            <tr>
+              <td>2.0 à 3.0</td>
+              <td>
+                L’image gagne fortement en stabilité. Les éléments principaux du prompt deviennent reconnaissables et la
+                structure de la scène est beaucoup plus cohérente, même si certains détails restent encore mous ou
+                imprécis.
+              </td>
+            </tr>
+            <tr>
+              <td>5.0 à 7.5</td>
+              <td>
+                Il s’agit de la zone la plus équilibrée dans nos essais. Le cheval, le cavalier et le décor martien sont
+                bien visibles, les couleurs restent crédibles, et l’adhérence au prompt est nettement meilleure sans
+                trop dégrader le photoréalisme.
+              </td>
+            </tr>
+            <tr>
+              <td>10.0 à 15.0</td>
+              <td>
+                Le prompt est fortement suivi, mais on observe déjà une montée de la saturation, des contours plus
+                artificiels et une stylisation excessive. La scène reste compréhensible, mais la qualité naturelle
+                commence à diminuer.
+              </td>
+            </tr>
+            <tr>
+              <td>20.0</td>
+              <td>
+                Les artéfacts deviennent évidents : halos, contrastes trop durs, textures exagérées et perte de naturel.
+                L’image paraît sur-contrainte et la génération devient moins crédible visuellement.
+              </td>
+            </tr>
+            <tr>
+              <td>40.0 à 60.0</td>
+              <td>
+                La génération s’effondre visuellement. Les couleurs deviennent extrêmes, les formes se déforment
+                fortement et l’image ne conserve plus qu’une adhérence très abstraite au prompt. Cette plage est
+                clairement inadaptée pour une génération réaliste avec le modèle compact utilisé.
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="comparison">
+        <h3>Discussion</h3>
+        <p>
+          Les résultats obtenus confirment clairement l’effet du guidage sans classifieur sur la fidélité au prompt.
+          Lorsque la valeur de guidance est très faible, notamment entre 0.0 et 1.0, le modèle dispose d’une liberté
+          importante mais produit des images peu structurées et difficilement alignées avec la description textuelle.
+          Dans notre cas, les premières images ne représentent pas encore correctement la scène <em>a horse on Mars</em>
+          : les formes sont floues, l’organisation spatiale reste instable et le lien avec le prompt demeure partiel.
+        </p>
+        <p>
+          À l’inverse, lorsque le guidance scale augmente progressivement, la scène devient plus lisible et plus
+          conforme à la consigne. Les valeurs comprises entre <strong>5.0 et 7.5</strong> offrent ici le meilleur
+          compromis : le cheval, le cavalier et le paysage martien sont identifiables, tout en conservant un rendu
+          relativement naturel. Cette plage correspond à la zone où le contrôle sémantique est suffisamment fort pour
+          imposer le prompt, sans encore introduire de dégradation visuelle majeure.
+        </p>
+        <p>
+          Au-delà de <strong>10.0</strong>, les limites du modèle compact <code>bk-sdm-small-2m</code> deviennent plus
+          visibles. La scène reste conforme au prompt, mais l’image perd progressivement son réalisme : les couleurs
+          sont sur-saturées, les contours deviennent artificiels et certains détails sont exagérés. Enfin, pour des
+          valeurs extrêmes comme <strong>40.0</strong> et <strong>60.0</strong>, la génération présente des artéfacts
+          très marqués, avec une forte déformation des formes et une rupture nette de la cohérence visuelle.
+        </p>
+        <p>
+          La meilleure adhérence au prompt est donc observée dans une zone intermédiaire, tandis que les artéfacts
+          commencent à apparaître de façon nette à partir d’environ <strong>10.0 à 15.0</strong>, puis deviennent
+          dominants à partir de <strong>20.0</strong>. Cela montre que le guidage sans classifieur agit comme un
+          mécanisme de contrôle puissant, mais qu’il ne constitue pas une amélioration monotone de la qualité : une
+          contrainte trop forte amplifie également les erreurs et les biais du modèle.
+        </p>
+      </div>
+
+
+    </section>
+
+    <section id="section3" class="section-card">
+      <div class="section-head">
+        <h2>3. Implémentation de l’inpainting</h2>
+      </div>
+      <p class="lead">
+        Le cœur du travail consiste à étendre la boucle minimale de diffusion pour supporter l’inpainting latent : la
+        zone blanche du masque doit être régénérée, tandis que la zone noire doit rester cohérente avec l’image
+        originale.
+      </p>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>Principe algorithmique</h3>
+          <ol class="tight">
+            <li>Encoder le prompt et le prompt vide afin de construire les embeddings nécessaires au guidage sans
+              classifieur.</li>
+            <li>Échantillonner des latents de bruit initial dans l’espace latent du modèle.</li>
+            <li>Si une image et un masque sont fournis, encoder l’image avec le VAE afin d’obtenir
+              <em>init_latents_orig</em>.
+            </li>
+            <li>Redimensionner le masque et le projeter à la résolution latente, produisant <em>mask_latent</em>.</li>
+            <li>À chaque étape de débruitage, calculer une estimation des latents, puis réinjecter les latents de
+              l’image originale bruitée dans les zones non masquées.</li>
+            <li>Décoder les latents finaux en espace pixel via le VAE.</li>
+          </ol>
+        </div>
+        <div class="mini-card">
+          <h3>Fusion latente</h3>
+          <div class="equation">latents = (1 − mask_latent) · noisy_orig_latents + mask_latent · latents</div>
+          <p>
+            Cette équation est centrale. Lorsque <code>mask_latent = 0</code>, la zone correspondante reste pilotée par
+            l’image d’origine bruitée;
+            lorsqu’il vaut <code>1</code>, le modèle est libre de régénérer la région. Le masque agit donc comme un
+            sélecteur de source dans l’espace latent.
+          </p>
+          <p>
+            Dans notre implémentation, le bruit réutilisé pour l’image originale est fixé afin de maintenir une
+            cohérence temporelle au cours des étapes de diffusion.
+          </p>
+        </div>
+      </div>
+
+      <div class="code-box">
+        <pre># Schéma logique simplifié de l'inpainting
+1. image -> VAE encode -> init_latents_orig
+2. mask -> resize + projection latente -> mask_latent
+3. bruit initial -> latents
+4. boucle de diffusion:
+   - prédiction du bruit par U-Net
+   - guidance sans classifieur
+   - étape scheduler
+   - réinjection des latents originaux dans les zones non masquées
+5. VAE decode -> image finale</pre>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/baie_beauport.avif" alt="Image d'entrée Baie de Beauport">
+          <figcaption>
+            <strong>Entrée 1.</strong>
+            Scène de plage utilisée pour valider l’inpainting dans un contexte naturel mêlant sable, ciel et eau.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/baie_beauport_mask.png" alt="Masque Baie de Beauport">
+          <figcaption>
+            <strong>Masque 1.</strong>
+            Zone ciblée pour reconstruction locale.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/baie_sect3_inpainted.png" alt="Résultat d'inpainting Baie">
+          <figcaption>
+            <strong>Résultat 1.</strong>
+            Bonne continuité du sable et du fond. L’intégration est globalement cohérente malgré une légère différence
+            de texture.
+          </figcaption>
+
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a realistic continuation of the beach, natural textures, consistent lighting, seamless background" --input ../imgs/baie_beauport.avif --mask ../imgs/baie_beauport_mask.png --output outputs/baie_sect3_inpainted.png --steps 25 --guidance 7.5</pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/moulin.png" alt="Image d'entrée Moulin">
+          <figcaption>
+            <strong>Entrée 2.</strong>
+            Scène architecturale complexe avec géométrie marquée.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/moulin_mask.png" alt="Masque Moulin">
+          <figcaption>
+            <strong>Masque 2.</strong>
+            Zone étendue couvrant une grande partie du moulin.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/moulin1_sect3_inpainted.png" alt="Résultat d'inpainting Moulin">
+          <figcaption>
+            <strong>Résultat 2.</strong>
+            Reconstruction moins fidèle : dérive structurelle et artefacts visibles. Difficulté à préserver la
+            géométrie.
+          </figcaption>
+
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a realistic continuation of the scene, matching old mill with wind fan, natural colors, seamless background, consistent lighting, natural textures, photorealistic" --input ../imgs/moulin.png --mask ../imgs/moulin_mask.png --output outputs/moulin1_sect3_inpainted.png --steps 25 --guidance 6</pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/pyramides.webp" alt="Image d'entrée Pyramides">
+          <figcaption>
+            <strong>Entrée 3.</strong>
+            Scène désertique combinant sable, pierre et végétation.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/pyramides_mask.png" alt="Masque Pyramides">
+          <figcaption>
+            <strong>Masque 3.</strong>
+            Masque local dans une zone mixte ciel / sable.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/pyramides_sect3_inpainted3.png" alt="Résultat d'inpainting Pyramides">
+          <figcaption>
+            <strong>Résultat 3.</strong>
+            Résultat cohérent localement mais avec dérive chromatique (végétation trop vive). Sensibilité forte au
+            prompt.
+          </figcaption>
+
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a realistic continuation of the scene, seamless background, consistent lighting, natural textures" --input ../imgs/pyramides.webp --mask ../imgs/pyramides_mask.png --output outputs/pyramides_sect3_inpainted2.png --steps 25 --guidance 7.5</pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="discussion">
+        <h3>Validation et analyse</h3>
+        <p>
+          Les expériences montrent que l’inpainting latent fonctionne correctement lorsque la région masquée est limitée
+          et que le contexte visuel est homogène. Dans ce cas, le modèle est capable de générer des textures cohérentes
+          avec l’environnement immédiat, comme observé pour la scène de plage.
+        </p>
+        <p>
+          En revanche, lorsque la zone masquée devient large ou contient une structure géométrique forte (ex. moulin),
+          la génération devient instable. Le modèle tend à produire une reconstruction plausible visuellement mais
+          incorrecte sémantiquement, ce qui traduit une perte de contrainte structurelle.
+        </p>
+        <p>
+          De plus, les résultats mettent en évidence une forte dépendance au prompt. Un prompt trop générique entraîne
+          des incohérences de couleur ou de texture, tandis qu’un prompt plus spécifique améliore significativement
+          l’intégration visuelle.
+        </p>
+      </div>
+
+      <div class="comparison">
+        <h3>Conclusion de la section</h3>
+        <p>
+          L’inpainting basé sur la diffusion permet de reconstruire des régions manquantes de manière réaliste dans des
+          contextes simples. Cependant, ses performances diminuent rapidement lorsque la complexité de la scène augmente
+          ou que la zone à reconstruire devient importante.
+        </p>
+        <p>
+          Cette section met en évidence que la qualité finale dépend conjointement du masque, du prompt, du guidance
+          scale et de la structure de l’image. L’inpainting doit donc être vu comme une tâche de génération
+          conditionnelle nécessitant un réglage fin des paramètres.
+        </p>
+      </div>
+
+
+    </section>
+
+
+
+
+
+
+    <section id="section4" class="section-card">
+      <div class="section-head">
+        <h2>4. Suppression d’objets</h2>
+      </div>
+
+      <p class="lead">
+        La suppression d’objets repose sur le même pipeline d’inpainting que dans la section précédente, mais les
+        prompts sont ici formulés de manière à décrire explicitement le fond attendu dans la zone masquée. L’objectif
+        n’est donc plus seulement de compléter une région manquante, mais de faire disparaître un objet indésirable tout
+        en reconstruisant un arrière-plan visuellement plausible.
+      </p>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/graffiti.png" alt="Avant suppression du graffiti">
+          <figcaption>
+            <strong>Cas 1 — avant.</strong>
+            Mur en briques portant une inscription noire. Cette scène est particulièrement intéressante car la texture
+            de fond est répétitive, ce qui constitue en principe un cas favorable pour l’inpainting.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/graffiti_mask.png" alt="Masque suppression graffiti">
+          <figcaption>
+            <strong>Cas 1 — masque.</strong>
+            Le masque cible précisément la région occupée par le texte. La difficulté est de reconstruire correctement
+            les briques et les joints sans laisser de traces résiduelles visibles.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/graffiti_removed1.png" alt="Après suppression du graffiti">
+          <figcaption>
+            <strong>Cas 1 — après.</strong>
+            Le texte est effectivement supprimé et la structure générale du mur est restaurée. Le résultat reste
+            convaincant à première vue, même si certaines briques dans la zone reconstruite présentent une texture
+            légèrement moins nette ou moins régulière que le fond original. Ce cas constitue néanmoins un exemple réussi
+            de suppression sur texture répétitive.
+          </figcaption>
+
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a clean red brick wall with natural brick texture, no text, seamless surface, consistent lighting, photorealistic" --input ../imgs/graffiti.png --mask ../imgs/graffiti_mask.png --output section4/graffiti_removed.png --steps 25 --guidance 7.5 </pre>
+          </div>
+
+
+        </figure>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/pisa.png" alt="Avant suppression de la tour de Pise">
+          <figcaption>
+            <strong>Cas 2 — avant.</strong>
+            Scène complexe combinant architecture, pelouse, foule et ciel. L’objectif ici est de supprimer la tour de
+            Pise, ce qui correspond à une région large et structurellement importante.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/pisa_mask.png" alt="Masque suppression tour de Pise">
+          <figcaption>
+            <strong>Cas 2 — masque.</strong>
+            Le masque recouvre la tour inclinée. Ce cas est difficile, car le modèle doit reconstruire simultanément une
+            portion de ciel, des éléments végétaux et une continuité plausible du paysage urbain.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/pisa_removed1.png" alt="Après suppression de la tour de Pise">
+          <figcaption>
+            <strong>Cas 2 — après.</strong>
+            La tour est bien supprimée, mais le contenu généré montre des incohérences. Le modèle introduit des éléments
+            verticaux proches d’arbres ou de structures fines, avec une cohérence architecturale et colorimétrique
+            imparfaite. Le résultat reste intéressant expérimentalement, mais la suppression d’un objet aussi
+            emblématique et volumineux fait clairement apparaître les limites du pipeline.
+          </figcaption>
+          <div class="code-box">
+            <pre> python tp5_completed.py single --prompt "a realistic continuation without the Leaning Tower of Pisa, continuation with background color, grass, and surrounding trees, natural perspective, seamless surface, consistent lighting, photorealistic" --input ../imgs/pisa.png --mask ../imgs/pisa_mask.png --output section4/pisa_removed1.png --steps 25 --guidance 7.5  </pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/chateau_frontenac.png" alt="Avant suppression Château Frontenac">
+          <figcaption>
+            <strong>Cas 3 — avant.</strong>
+            Une personne en costume occupe le premier plan devant le Château Frontenac. La scène combine un décor
+            architectural détaillé et un pavage à forte perspective.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/chateau_frontenac_mask.png" alt="Masque suppression Château Frontenac">
+          <figcaption>
+            <strong>Cas 3 — masque.</strong>
+            Le masque épouse la silhouette complète de la personne. L’enjeu principal est de reconstruire le sol et
+            l’arrière-plan sans introduire de rupture visible dans les lignes du pavage ni dans les volumes
+            architecturaux.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/chateau_frontenac_removed.png" alt="Après suppression au Château Frontenac">
+          <figcaption>
+            <strong>Cas 3 — après.</strong>
+            La personne disparaît visuellement, mais la reconstruction obtenue est très stylisée et perd une partie
+            importante du réalisme photographique initial. Les lignes du sol et les façades du bâtiment deviennent plus
+            picturales, ce qui traduit une difficulté du modèle à préserver à la fois la perspective et la texture
+            architecturale sous forte contrainte.
+          </figcaption>
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a realistic empty walkway with stone pavement, continuation of the background architecture, no people, consistent perspective, natural colors, seamless blending, photorealistic" --input ../imgs/chateau_frontenac.png --mask ../imgs/chateau_frontenac_mask.png --output section4/chateau_frontenac_removed.png --steps 25 --guidance 6.5 </pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/moulin.png" alt="Avant suppression du moulin">
+          <figcaption>
+            <strong>Cas 4 — avant (cas supplémentaire).</strong>
+            Le moulin constitue un objet large occupant une grande partie de la scène. Ce cas supplémentaire permet
+            d’étudier l’effet de la taille de l’objet supprimé sur la qualité de reconstruction.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/moulin_mask.png" alt="Masque suppression du moulin">
+          <figcaption>
+            <strong>Cas 4 — masque.</strong>
+            Le masque recouvre presque l’intégralité du moulin et de ses pales. La zone à reconstruire est donc très
+            importante, ce qui rend l’inférence particulièrement difficile.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/moulin_removed1.png" alt="Après suppression du moulin">
+          <figcaption>
+            <strong>Cas 4 — après.</strong>
+            Ce résultat constitue un échec instructif. Le moulin n’est pas remplacé par un simple ciel et un paysage
+            cohérent, mais par une structure hybride avec un arbre central et des restes visuels des pales. Ce cas
+            illustre clairement qu’au-delà d’une certaine taille d’objet, la suppression devient beaucoup plus
+            spéculative et l’inpainting tend à générer un contenu plausible localement, mais incorrect globalement.
+          </figcaption>
+
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a realistic continuation of the sky and grassy field, natural landscape, no structures, consistent lighting, natural colors, seamless blending, photorealistic" --input ../imgs/moulin.png --mask ../imgs/moulin_mask.png --output section4/moulin_removed1.png --steps 30 --guidance 5.5  </pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="discussion">
+        <h3>Analyse des résultats et des échecs</h3>
+        <p>
+          Les expériences montrent que les arrière-plans les plus faciles à reconstruire sont ceux qui possèdent une
+          structure locale répétitive ou relativement homogène. Le mur en briques du cas du graffiti en est un bon
+          exemple : le modèle peut s’appuyer sur les motifs voisins pour prolonger la texture et supprimer l’objet de
+          manière relativement propre. Dans ce type de situation, l’inpainting bénéficie d’une forte redondance
+          visuelle.
+        </p>
+        <p>
+          À l’inverse, les cas les plus difficiles sont ceux où l’objet à supprimer est volumineux ou fortement intégré
+          à la structure globale de la scène. La suppression de la tour de Pise ou du moulin demande au modèle de
+          reconstruire non seulement des textures, mais aussi une organisation spatiale cohérente du décor. Or, le
+          modèle compact utilisé ici ne dispose pas toujours d’une capacité suffisante pour maintenir simultanément
+          cohérence géométrique, perspective, couleurs et style.
+        </p>
+        <p>
+          La taille de l’objet à supprimer joue donc un rôle déterminant. Lorsque l’objet est petit ou localisé, comme
+          le graffiti, la reconstruction est bien meilleure. En revanche, lorsqu’il est grand, la génération devient
+          plus spéculative : le modèle invente alors des structures nouvelles, parfois plausibles localement mais
+          inadaptées à la scène. C’est particulièrement visible dans le cas du moulin, où le résultat final s’écarte
+          fortement du fond attendu.
+        </p>
+        <p>
+          Les prompts les plus efficaces pour la suppression sont ceux qui décrivent clairement le contenu à générer à
+          la place de l’objet : par exemple <em>clean brick wall</em>, <em>continuation of the sky and background</em>
+          ou <em>stone pavement and background architecture</em>. À l’inverse, des formulations trop vagues ou des
+          objets trop complexes augmentent le risque d’artefacts, de dérive sémantique ou de rupture stylistique.
+        </p>
+        <p>
+          Enfin, les résultats soulignent aussi une limite du modèle <code>bk-sdm-small-2m</code> : lorsqu’il est poussé
+          à reconstruire des zones très structurées, il tend parfois à produire un rendu plus pictural que
+          photoréaliste. Cette dérive est clairement visible dans la scène du Château Frontenac, où la suppression
+          fonctionne globalement, mais au prix d’une perte de fidélité visuelle par rapport à l’image originale.
+        </p>
+      </div>
+
+      <div class="comparison">
+        <h3>Conclusion de la section</h3>
+        <p>
+          La suppression d’objets confirme l’intérêt du pipeline d’inpainting développé précédemment, tout en montrant
+          clairement ses limites. Les meilleurs résultats sont obtenus lorsque le masque est précis, que l’objet à
+          supprimer reste localisé, et que l’arrière-plan attendu possède une structure simple ou répétitive. À
+          l’inverse, les grandes suppressions dans des scènes complexes rendent la tâche beaucoup plus difficile.
+        </p>
+        <p>
+          D’un point de vue méthodologique, cette section montre que la réussite dépend d’un compromis entre la
+          précision du masque, la taille de la région supprimée, la qualité du prompt et la complexité géométrique du
+          fond. Les résultats obtenus sont donc représentatifs d’un comportement réaliste du pipeline : très prometteur
+          sur les cas locaux, mais encore limité lorsque la suppression impose une reconstruction globale de la scène.
+        </p>
+      </div>
+    </section>
+
+    <section id="section5" class="section-card">
+      <div class="section-head">
+        <h2>5. Remplacement d’objets</h2>
+      </div>
+
+      <p class="lead">
+        Le remplacement d’objets est plus exigeant que leur suppression : il ne s’agit plus seulement de régénérer un
+        fond plausible, mais d’introduire un nouvel objet qui doit être cohérent avec la scène, correctement
+        dimensionné, bien éclairé et visuellement intégré à son environnement immédiat.
+      </p>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/pyramides.webp" alt="Pyramides avant remplacement">
+          <figcaption>
+            <strong>Cas 1 — pyramides.</strong>
+            Scène désertique utilisée pour tester un remplacement local dans un environnement chaud, sec et fortement
+            contraint par la couleur dominante du sable et de la pierre.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/pyramides_mask.png" alt="Masque pyramides">
+          <figcaption>
+            <strong>Masque 1.</strong>
+            Le masque cible une petite zone du ciel ainsi qu’une zone au sol. Ce cas permet d’étudier la capacité du
+            modèle à introduire un nouvel élément tout en respectant la logique visuelle de la scène.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/pyramides_snow1.png" alt="Résultat pyramides avec neige">
+          <figcaption>
+            <strong>Résultat 1 — ajout de neige.</strong>
+            Le résultat montre que le modèle a bien introduit un contenu nouveau, mais l’intégration reste imparfaite.
+            La neige est visible dans la scène, mais le contraste entre un désert chaud et un élément froid introduit
+            une tension visuelle importante. Ce cas illustre bien que le remplacement fonctionne techniquement, tout en
+            révélant que la cohérence climatique et contextuelle reste difficile à maintenir.
+          </figcaption>
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a pyramid covered with realistic white snow, desert lighting, no grass, desert sand covered with snow, consistent colors, smooth blending, photorealistic" --input ../imgs/pyramides.webp --mask ../imgs/pyramides_mask.png --output section5/pyramides_snow.png --steps 25 --guidance 5 
+ </pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/baie_beauport.avif" alt="Baie de Beauport avant remplacement">
+          <figcaption>
+            <strong>Cas 2 — baie de Beauport.</strong>
+            Cette scène de plage sert à tester l’ajout d’un nouvel objet sur une surface de sable relativement uniforme,
+            dans un environnement ouvert avec horizon, eau et ciel.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/baie_beauport_mask.png" alt="Masque baie de Beauport">
+          <figcaption>
+            <strong>Masque 2.</strong>
+            Le masque couvre une petite région dans le sable afin d’introduire un objet isolé sans modifier le reste de
+            la scène.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/baie_beauport_penguin1.png" alt="Résultat avec pingouin sur la plage">
+          <figcaption>
+            <strong>Résultat 2 — ajout d’un pingouin.</strong>
+            Le pingouin est correctement généré et bien identifiable. Son échelle est très grand et n'est pas
+            raisonnable. On peut noter une légère stylisation de ses contours
+            et une ombre moins naturelle que le reste de l’image. Malgré cela, il s’agit d’un remplacement globalement
+            réussi, notamment grâce à la simplicité relative du fond.
+          </figcaption>
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a realistic penguin standing on the sandy beach next to the girls, consistent lighting, natural colors, smooth blending, photorealistic" --input ../imgs/baie_beauport.avif --mask ../imgs/baie_beauport_mask.png --output section5/baie_beauport_penguin1.png --steps 30 --guidance 6.5    
+
+ </pre>
+          </div>
+
+        </figure>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/moulin.png" alt="Moulin avant remplacement">
+          <figcaption>
+            <strong>Cas 3 — moulin.</strong>
+            Scène verticale avec un objet central très structuré occupant une grande portion de l’image. Ce cas est
+            particulièrement difficile, car il impose une reconstruction de grande ampleur.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/moulin_mask.png" alt="Masque moulin">
+          <figcaption>
+            <strong>Masque 3.</strong>
+            Le masque couvre l’essentiel du moulin et de ses pales, ce qui force le modèle à remplacer une structure
+            dominante par un nouvel objet.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/moulin_giant.png" alt="Résultat moulin remplacé par un géant">
+          <figcaption>
+            <strong>Résultat 3 — remplacement par un géant.</strong>
+            Ce cas met clairement en évidence les limites du modèle. Le contenu généré n’évoque pas un géant réaliste au
+            sens attendu, mais plutôt une forme humanoïde massive et stylisée. L’intégration dans la scène reste
+            intéressante sur le plan expérimental, mais le résultat manque de précision anatomique et ne remplace pas
+            complètement la structure initiale de manière convaincante.
+          </figcaption>
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a realistic giant standing in the scene, natural perspective, consistent lighting, smooth blending, photorealistic" --input ../imgs/moulin.png --mask ../imgs/moulin_mask.png --output section5/moulin_giant.png --steps 25 --guidance 6.5
+ </pre>
+          </div>
+
+        </figure>
+      </div>
+
+      <div class="gallery cols-3">
+        <figure>
+          <img src="./images/pisa.png" alt="Pise avant remplacement">
+          <figcaption>
+            <strong>Cas 4 — cas supplémentaire.</strong>
+            La scène de Pise est réutilisée ici non pour supprimer la tour, mais pour la remplacer par un objet
+            entièrement nouveau, ce qui permet de tester un remplacement sémantique fort.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/pisa_mask.png" alt="Masque Pise remplacement">
+          <figcaption>
+            <strong>Masque 4.</strong>
+            Le masque recouvre la tour inclinée. La scène conserve donc son décor urbain et paysager, tandis que seul
+            l’objet central doit être réinterprété.
+          </figcaption>
+        </figure>
+
+        <figure>
+          <img src="./images/pisa_rocket.png" alt="Résultat remplacement de la tour par une fusée">
+          <figcaption>
+            <strong>Résultat 4 — remplacement par une fusée.</strong>
+            L’idée du remplacement est perceptible, mais la fusée n’est pas générée avec une netteté suffisante pour
+            être pleinement crédible. Le modèle tente d’intégrer un objet vertical nouveau dans une scène architecturale
+            complexe, mais la structure produite reste ambiguë. Ce cas illustre bien qu’un remplacement sémantiquement
+            éloigné de l’objet d’origine est beaucoup plus difficile qu’un simple remplissage de fond.
+          </figcaption>
+          <div class="code-box">
+            <pre>
+python tp5_completed.py single --prompt "a realistic space rocket standing upright on the ground, matching the scene perspective, consistent lighting and shadows, natural colors, seamless blending, photorealistic" --input ../imgs/pisa.png --mask ../imgs/pisa_mask.png --output section5/pisa_rocket.png --steps 25 --guidance 6.5</pre>
+          </div>
+
+        </figure>
+      </div>
+
+      <div class="discussion">
+        <h3>Analyse</h3>
+        <p>
+          Les résultats montrent que le remplacement d’objets dépend encore plus fortement du prompt que la suppression.
+          Dans le cas du pingouin sur la plage, le modèle parvient à générer un objet visuellement plausible et bien
+          détaillé.
+          Cependant, un problème majeur apparaît au niveau de l’échelle : le pingouin est disproportionné par rapport
+          aux
+          personnes présentes dans la scène, ce qui crée une incohérence évidente. Ce cas illustre que, même lorsque
+          l’objet
+          est correctement généré localement, le modèle ne garantit pas le respect des relations de taille et de
+          perspective
+          globale.
+        </p>
+
+        <p>
+          La scène des pyramides montre par exemple que le modèle peut insérer un nouvel élément, mais que la cohérence
+          globale de la scène reste fragile si l’objet demandé entre en conflit avec la logique climatique et
+          colorimétrique du décor. De même, dans le cas du moulin remplacé par un géant, la génération reste expressive,
+          mais elle manque de précision sémantique et de stabilité géométrique. L’objet produit est interprétable, sans
+          être réellement fidèle à ce qui était attendu, et présente des artefacts structurels visibles.
+        </p>
+
+        <p>
+          Le cas de la fusée à la place de la tour de Pise confirme également qu’un remplacement sémantique fort exige
+          davantage qu’une simple continuité de texture : le modèle doit comprendre la scène, la perspective et
+          l’échelle de l’objet à générer. Or, avec un modèle compact comme <code>bk-sdm-small-2m</code>, cette
+          contrainte mène souvent à des objets flous, mal définis ou partiellement stylisés, avec une intégration
+          incomplète dans l’environnement.
+        </p>
+
+        <p>
+          Globalement, les résultats montrent que la cohérence d’échelle constitue l’un des défis majeurs du
+          remplacement
+          d’objets. Même lorsque la texture et l’apparence sont réalistes, une mauvaise estimation des proportions
+          suffit
+          à rendre la scène peu crédible. Les meilleurs résultats sont obtenus lorsque l’objet introduit possède une
+          taille
+          modérée, une silhouette simple et une cohérence raisonnable avec la scène existante. À l’inverse, les prompts
+          très
+          ambitieux ou les masques trop grands conduisent plus facilement à des résultats hybrides, sémantiquement
+          instables
+          ou visuellement peu naturels.
+        </p>
+      </div>
+
+      <div class="comparison">
+        <h3>Conclusion de la section</h3>
+        <p>
+          Le remplacement d’objets constitue la tâche la plus expressive du TP, mais aussi l’une des plus sensibles aux
+          limites du modèle compact utilisé. Les résultats obtenus montrent qu’il est possible d’introduire un contenu
+          nouveau dans une scène existante, mais que la réussite dépend fortement de la cohérence entre l’objet demandé,
+          le décor, la taille du masque et la précision du prompt.
+        </p>
+        <p>
+          D’un point de vue expérimental, cette section confirme que l’inpainting n’est pas seulement une technique de
+          restauration, mais aussi un outil de génération conditionnelle créative. Toutefois, lorsque le remplacement
+          implique un objet très différent du contexte ou occupe une grande part de l’image, la qualité visuelle et la
+          fidélité sémantique se dégradent rapidement.
+        </p>
+      </div>
+    </section>
+
+    <section id="section6" class="section-card">
+      <div class="section-head">
+        <h2>6. Visualisation des étapes de diffusion</h2>
+      </div>
+
+      <p class="lead">
+        Cette partie, spécifique au niveau maîtrise, illustre l’évolution progressive de l’image au cours du processus
+        de diffusion. L’objectif est de visualiser comment une structure bruitée et peu interprétable se transforme
+        progressivement en un résultat final cohérent, en particulier dans le cadre d’un remplacement d’objet par
+        inpainting.
+      </p>
+
+      <div class="gallery cols-2">
+        <figure>
+          <img src="./images/moulin_giantwithsteps_steps_grid.png" alt="Grille des étapes intermédiaires de diffusion">
+          <figcaption>
+            <strong>Trajectoire de diffusion.</strong>
+            Séquence d’étapes intermédiaires obtenues pendant le débruitage pour le cas du remplacement du moulin. La
+            grille montre clairement la transition entre une représentation initialement dominée par le bruit et une
+            image progressivement structurée, où la silhouette du nouvel objet se stabilise au fil des itérations.
+          </figcaption>
+          <div class="code-box">
+            <pre>python tp5_completed.py single --prompt "a realistic giant standing in the scene, natural perspective, consistent lighting, smooth blending, photorealistic" --input ../imgs/moulin.png --mask ../imgs/moulin_mask.png --output section6/moulin_giantwithsteps.png --steps 25 --guidance 6.5 --save-steps </pre>
+          </div>
+        </figure>
+
+        <figure>
+          <img src="./images/moulin_giantwithsteps.png" alt="Résultat final associé à la trajectoire de diffusion">
+          <figcaption>
+            <strong>Résultat final.</strong>
+            Image finale produite après la dernière étape de diffusion. Le contenu généré correspond à une forme
+            humanoïde monumentale remplaçant le moulin, avec une intégration partielle dans la scène mais aussi des
+            limites perceptibles au niveau de la fidélité sémantique et de la cohérence structurelle.
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="discussion">
+        <h3>Analyse des étapes</h3>
+        <p>
+          Les premières étapes de la trajectoire sont dominées par une structure fortement bruitée, où aucune forme
+          stable n’est encore identifiable. On perçoit principalement une organisation colorée globale, mais sans
+          contours nets ni séparation claire entre l’objet généré et l’arrière-plan. Cette phase correspond à l’état où
+          les latents contiennent encore une quantité importante de bruit, et où le modèle n’a pas encore reconstruit de
+          structure sémantique exploitable.
+        </p>
+        <p>
+          Dans les étapes intermédiaires, la scène commence à se stabiliser. Des volumes grossiers apparaissent, et l’on
+          distingue progressivement la silhouette centrale ainsi que la séparation entre le ciel, le sol et la forme
+          principale. C’est à ce stade que le processus de diffusion devient particulièrement intéressant à observer :
+          l’image n’est plus aléatoire, mais n’a pas encore atteint une forme visuellement aboutie. Les grandes
+          relations spatiales et la disposition générale de l’objet se mettent en place avant que les détails fins ne
+          soient raffinés.
+        </p>
+        <p>
+          Les dernières étapes affinent ensuite les contours, les transitions de couleur et la lisibilité de l’objet
+          introduit. Dans notre exemple, la silhouette finale devient nettement reconnaissable, et la structure du
+          personnage géant se détache plus clairement du fond. Toutefois, la visualisation met également en évidence une
+          limite importante : même si le raffinement améliore localement la lisibilité, il ne garantit pas une fidélité
+          parfaite au prompt ni une cohérence anatomique complète. Le modèle converge ici vers une forme plausible
+          visuellement, mais imparfaite sur le plan sémantique.
+        </p>
+        <p>
+          Cette visualisation confirme donc que la diffusion agit comme une procédure progressive de raffinement, où les
+          structures globales émergent avant les détails locaux. Elle montre aussi que le nombre d’étapes joue un rôle
+          important : trop peu d’étapes conduirait à une image encore floue ou instable, tandis qu’un plus grand nombre
+          d’itérations favorise une meilleure stabilisation des formes. En contrepartie, l’augmentation du nombre
+          d’étapes entraîne un coût temporel plus élevé, ce qui pose un compromis classique entre qualité finale et
+          temps de calcul.
+        </p>
+      </div>
+    </section>
+
+    <section id="bonus" class="section-card">
+      <div class="section-head">
+        <h2>Crédits supplémentaires</h2>
+      </div>
+
+      <div class="mini-card">
+        <h3>Bonus 1 — Génération automatique de masques avec SAM / segmentation guidée</h3>
+
+        <p>
+          Un pipeline semi-automatique a été implémenté pour générer des masques à partir de clics utilisateur,
+          inspiré du fonctionnement du modèle <em>Segment Anything (SAM)</em>. Contrairement à une sélection
+          manuelle classique, cette approche permet de guider la segmentation à l’aide de points positifs
+          (appartenant à l’objet) et négatifs (appartenant au fond).
+        </p>
+
+        <div class="gallery cols-3">
+          <figure>
+            <img src="./images/pisa.png" alt="Entrée auto-mask">
+            <figcaption>
+              <strong>Entrée.</strong>
+              Image originale utilisée pour segmenter automatiquement le bâtiment au premier plan.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="./images/auto_mask_points.png" alt="Points de guidage">
+            <figcaption>
+              <strong>Points de guidage.</strong>
+              Les points verts indiquent des régions appartenant à l’objet (positifs), tandis que les points rouges
+              indiquent le fond (négatifs). Cette combinaison permet de contraindre la segmentation.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="./images/auto_mask.png" alt="Masque automatique">
+            <figcaption>
+              <strong>Masque généré.</strong>
+              Résultat de la segmentation guidée. L’objet principal (le bâtiment) est correctement isolé,
+              bien que certaines zones restent imparfaitement segmentées aux frontières.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="gallery cols-2">
+          <figure>
+            <img src="./images/auto_mask_overlay.png" alt="Overlay du masque">
+            <figcaption>
+              <strong>Overlay.</strong>
+              Visualisation du masque superposé à l’image d’entrée. Cette étape permet de vérifier visuellement
+              la qualité de la segmentation avant l’inpainting.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="./images/auto_inpaint.png" alt="Résultat inpainting avec masque automatique">
+            <figcaption>
+              <strong>Résultat final.</strong>
+              Application du pipeline complet (segmentation → inpainting). Le bâtiment est remplacé par une
+              structure générée automatiquement, montrant que le masque produit est exploitable.
+            </figcaption>
+          </figure>
+        </div>
+        <div class="code-box">
+          <pre>python tp5_bonus.py auto-mask --input ../imgs/pisa.png --sam-checkpoint sam_vit_b_01ec64.pth --positive-points "423,880;254,900;7,904;426,580;310,260;181,159;2,307;6,590;190,605" --negative-points "700,200;850,450;650,700;950,600" --mask-output cred1/auto_mask.png --inpaint-output cred1/auto_inpaint.png --prompt "a realistic historic building made of light white stone, similar to Italian architecture, matching the leaning tower of Pisa style, consistent lighting and shadows, natural perspective, seamless integration, photorealistic" </pre>
+        </div>
+        <div class="discussion">
+          <p>
+            L’utilisation de plusieurs points positifs répartis sur l’objet, combinés à des
+            points négatifs dans le fond, améliore significativement la qualité du masque.
+          </p>
+
+          <p>
+            Cette approche met en évidence un aspect important : la segmentation guidée repose fortement sur la
+            qualité des interactions utilisateur. Un mauvais placement des points peut conduire à des erreurs de
+            segmentation, en particulier sur les contours complexes ou les zones de transition entre objet et fond, cela
+            est clair en haut de l'image finale puisque les points n'ont pas permis d'avoir un masque couvrant tout le
+            batiment .
+          </p>
+
+          <p>
+            Enfin, l’intégration avec le pipeline d’inpainting confirme la faisabilité d’un flux complet
+            <strong>clic → masque → génération</strong>. Toutefois, la qualité finale dépend directement de la
+            précision du masque. Les erreurs de segmentation, même localisées, peuvent se propager et produire
+            des artefacts visibles dans l’image reconstruite.
+          </p>
+        </div>
+      </div>
+
+      <div class="mini-card" style="margin-top:18px;">
+        <h3>Bonus 2 — Anonymisation de foule</h3>
+
+        <p>
+          Le pipeline d’anonymisation détecte automatiquement les visages à l’aide d’un détecteur Haar Cascade,
+          construit ensuite un masque global à partir des boîtes englobantes détectées, puis applique un inpainting
+          sur ces régions avec un prompt contraint. L’objectif n’est pas seulement de supprimer les identités visibles,
+          mais de préserver autant que possible la structure globale de la scène, l’arrière-plan et la cohérence
+          visuelle
+          de l’image finale.
+        </p>
+
+        <div class="gallery cols-3">
+          <figure>
+            <img src="./images/crowd_faces_mask1_detections.png" alt="Détections automatiques des visages">
+            <figcaption>
+              <strong>Détection des visages.</strong>
+              Les boîtes rouges montrent les visages automatiquement détectés dans la scène. La détection couvre
+              plusieurs
+              individus, mais reste imparfaite : tous les visages visibles ne sont pas nécessairement capturés, et la
+              qualité
+              du résultat final dépend directement de cette première étape.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="./images/crowd_faces_mask1.png" alt="Masque global d'anonymisation">
+            <figcaption>
+              <strong>Masque global.</strong>
+              Les régions blanches correspondent aux zones envoyées au module d’inpainting. Un léger adoucissement du
+              masque
+              a été appliqué afin de limiter les coutures trop brutales aux frontières des visages remplacés.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="./images/crowd_anonymized1.png" alt="Résultat anonymisé de la foule">
+            <figcaption>
+              <strong>Résultat anonymisé.</strong>
+              Les visages détectés sont bien modifiés, ce qui réduit fortement l’identification des individus. En
+              revanche,
+              la scène met aussi en évidence une limite importante : les visages générés restent artificiels, parfois
+              déformés ou partiellement fusionnés avec les régions voisines.
+            </figcaption>
+
+          </figure>
+        </div>
+        <div class="code-box">
+          <pre> python tp5_bonus.py anonymize --input ../imgs/crowd.jpg --output cred2/crowd_anonymized1.png --mask-output cred2/crowd_faces_mask1.png --prompt "one realistic human face per masked face region, five realistic human faces, centered and properly scaled to fit the original face area, matching head pose and lighting, no deformation, no overlapping faces, clean boundaries, seamless blending, photorealistic" --steps 25 --guidance 6.5 --expand 0.2 --feather-radius 6 </pre>
+        </div>
+        <div><i>Réference: </i>
+          https://media.gettyimages.com/id/543082622/photo/connecting-and-sharing.jpg?s=612x612&w=0&k=20&c=KBp4HLZGhwjCnbTcZwmN2w1ApJ71OsioNRgtpa9CNnk=
+        </div>
+
+        <div class="discussion">
+          <p>
+            Cette expérience montre que l’inpainting multi-visages est nettement plus instable que la suppression
+            d’objets
+            ou la reconstruction de textures. En effet, chaque région masquée correspond ici à une structure fine, très
+            contrainte par l’anatomie du visage, l’orientation de la tête, l’éclairage local et la proximité d’autres
+            éléments comme les cheveux ou les vêtements. Le modèle doit donc produire plusieurs reconstructions
+            cohérentes
+            simultanément, ce qui augmente fortement la difficulté.
+          </p>
+
+          <p>
+            Dans notre résultat, l’objectif d’anonymisation est atteint au sens où les individus deviennent
+            difficilement
+            identifiables. Cependant, la qualité photoréaliste reste limitée : certains visages paraissent déformés,
+            trop
+            lisses, ou insuffisamment alignés avec la pose originale. Cela s’explique notamment par le fait que le
+            masque
+            peut englober partiellement des zones non faciales, et que le modèle compact <code>bk-sdm-small-2m</code> ne
+            dispose pas d’une capacité suffisante pour générer plusieurs visages réalistes en parallèle avec une
+            stabilité
+            élevée.
+          </p>
+        </div>
+
+        <div class="comparison">
+          <p>
+          <h3>Conclusion sur l'anonymisation</h3>
+          Les essais montrent que plusieurs réglages influencent fortement la qualité finale : la taille d’expansion des
+          boîtes, l’adoucissement du masque et la formulation du prompt. Un masque trop large provoque plus facilement
+          des
+          débordements sur les cheveux ou le fond, tandis qu’un prompt trop vague tend à générer des visages fusionnés
+          ou
+          incohérents.
+          </p>
+        </div>
+      </div>
+
+      <div class="mini-card" style="margin-top:18px;">
+        <h3>Bonus 3 — Adoucissement de masque (Mask feathering)</h3>
+
+        <p>
+          Le <em>mask feathering</em> remplace le masque binaire strict par un masque à valeurs intermédiaires,
+          permettant une interpolation continue dans l’espace latent aux frontières. L’idée est de réduire les
+          discontinuités brutales entre la région préservée et la région régénérée, afin d’obtenir une transition
+          visuellement plus douce.
+        </p>
+
+        <div class="gallery cols-3">
+          <figure>
+            <img src="./images/binary.png" alt="Résultat avec masque binaire">
+            <figcaption>
+              <strong>Résultat avec masque binaire.</strong>
+              La frontière entre la zone reconstruite et l’image originale reste abrupte. Dans ce cas, la région
+              régénérée conserve une structure artificielle très visible, avec une rupture nette par rapport au décor.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="./images/soft_mask.png" alt="Masque adouci">
+            <figcaption>
+              <strong>Masque adouci.</strong>
+              Le contour du masque n’est plus strictement binaire : les valeurs intermédiaires introduisent une zone
+              de transition progressive autour de la silhouette, ce qui permet un mélange latent plus souple.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="./images/soft.png" alt="Résultat avec masque feathered">
+            <figcaption>
+              <strong>Résultat avec masque feathered.</strong>
+              La transition est légèrement plus progressive qu’avec le masque binaire, mais le contenu généré reste
+              globalement incohérent. Le feathering améliore surtout la douceur des frontières, sans corriger à lui
+              seul une reconstruction sémantiquement erronée.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="gallery cols-1">
+          <figure>
+            <img src="./images/comparison_grid.png" alt="Grille de comparaison binaire versus feathered">
+            <figcaption>
+              <strong>Grille de comparaison.</strong>
+              Cette vue synthétique compare l’image originale, le masque binaire, le résultat obtenu avec masque
+              binaire,
+              le masque adouci et le résultat final avec feathering. Elle permet de visualiser directement l’impact du
+              lissage du masque sur la frontière de mélange.
+            </figcaption>
+          </figure>
+        </div>
+        <div class="code-box">
+          <pre>python tp5_bonus.py compare-feather --input ../imgs/chateau_frontenac.png --mask ../imgs/chateau_frontenac_mask.png --binary-output cred3/binary.png --soft-output cred3/soft.png --soft-mask-output cred3/soft_mask.png --grid-output cred3/comparison_grid.png --prompt "a realistic empty walkway with stone pavement, continuation of the background architecture, no people, consistent perspective, natural colors, seamless blending, photorealistic" --steps 25 --guidance 6.5 --feather-radius 8 </pre>
+        </div>
+        <div class="discussion">
+          <p>
+            Les résultats obtenus montrent que l’adoucissement de masque agit principalement au niveau des frontières.
+            Avec le masque binaire, la transition entre la zone conservée et la zone régénérée est très brutale, ce qui
+            accentue les coutures et rend immédiatement perceptible la région modifiée. En introduisant un masque flou,
+            le mélange devient plus progressif, ce qui réduit visuellement la dureté du raccord.
+          </p>
+
+          <p>
+            Cependant, cette expérience montre aussi une limite importante : le feathering ne compense pas une mauvaise
+            reconstruction de fond ou un contenu généré incohérent. Dans l’exemple présent, les résultats binaires et
+            feathered restent tous deux sémantiquement incorrects, car le modèle ne reconstruit pas correctement le
+            pavage
+            et l’architecture derrière la personne masquée. L’amélioration apportée par le feathering est donc
+            principalement
+            perceptuelle et locale, et non sémantique.
+          </p>
+
+          <p>
+            Ce crédit met en évidence le lien direct entre la représentation du masque en espace latent et la qualité
+            visuelle des frontières dans le
+            résultat final. Il montre aussi qu’une amélioration locale du mélange ne suffit pas toujours lorsque la
+            tâche de
+            reconstruction elle-même reste trop difficile pour le modèle utilisé.
+          </p>
+        </div>
+      </div>
+
+      <div class="mini-card" style="margin-top:18px;">
+        <h3>Bonus 4 — Outpainting</h3>
+
+        <p>
+          L’outpainting consiste à étendre l’image au-delà de ses frontières initiales. Dans notre pipeline, l’image
+          originale est placée au centre d’un canvas plus grand, tandis que les nouvelles zones à synthétiser sont
+          définies par un masque. Le modèle applique ensuite le même mécanisme de diffusion que pour l’inpainting,
+          mais sur les régions extérieures à l’image d’origine.
+        </p>
+
+        <div class="gallery cols-3">
+          <figure>
+            <img src="./images/expanded.png" alt="Image étendue pour l’outpainting">
+            <figcaption>
+              <strong>Canvas étendu.</strong>
+              L’image originale est placée au centre d’un canvas plus large. Les bandes latérales ajoutées montrent
+              la zone dans laquelle le modèle devra générer du nouveau contenu pour prolonger la scène.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="./images/mask.png" alt="Masque d’outpainting">
+            <figcaption>
+              <strong>Masque.</strong>
+              Le masque définit les régions à reconstruire en dehors de l’image initiale. Dans ce cas, les nouvelles
+              zones latérales sont entièrement masquées, ce qui force le modèle à prolonger le paysage à gauche et à
+              droite.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img src="./images/final.png" alt="Résultat final d’outpainting">
+            <figcaption>
+              <strong>Résultat final.</strong>
+              L’image est prolongée au-delà de ses frontières originales, avec une continuité globale du ciel, des
+              montagnes et des collines. Le résultat est visuellement plausible, même si les transitions latérales
+              restent perceptibles et que certaines textures apparaissent plus lissées ou moins naturelles que dans
+              l’image centrale.
+            </figcaption>
+          </figure>
+        </div>
+        <div class="code-box">
+          <pre> python tp5_bonus.py outpaint --input ../imgs/paysage.jpg --output cred4/final.png --expanded-output cred4/expanded.png --mask-output cred4/mask.png --left 128 --right 128 --top 64 --bottom 64 --fill-mode edge --prompt "a wide natural landscape with rolling green hills, mountains in the distance, consistent perspective and depth, matching lighting and colors, smooth seamless transitions, detailed grass texture, photorealistic" --steps 25 --guidance 6.5</pre>
+        </div>
+
+        <div><i>Référence: </i> https://www.pinterest.com/pin/42221315249927070/</div>
+        <div class="discussion">
+          <p>
+            Ce résultat montre que l’outpainting est faisable avec le pipeline développé, à condition que la scène à
+            prolonger présente une structure relativement régulière. Ici, la présence d’un paysage naturel constitue un
+            cas
+            favorable : les collines, les arbres, le ciel et les montagnes peuvent être prolongés de manière plausible
+            sans imposer au modèle une géométrie trop rigide.
+          </p>
+
+          <p>
+            On observe néanmoins certaines limites. Les zones nouvellement générées restent moins détaillées que l’image
+            originale et présentent un aspect légèrement plus lissé. De plus, même si la continuité globale est
+            correcte,
+            la transition entre l’image centrale et les extensions latérales reste visible, ce qui traduit une
+            difficulté du
+            modèle à produire une homogénéité parfaite sur l’ensemble du canvas.
+          </p>
+        </div>
+
+        <div class="comparison">
+          <p>
+          <h3>Conclusion de l'Outpainting</h3>
+          L’outpainting fonctionne donc mieux lorsque les structures proches des frontières sont simples, répétitives ou
+          naturelles. À l’inverse, les scènes contenant des visages, des objets géométriques précis ou une architecture
+          détaillée seraient beaucoup plus difficiles à prolonger de manière crédible. Ces résultats confirment
+          également qu’une extension modérée offre généralement le meilleur compromis entre réalisme, cohérence et stabilité.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+
+</html>

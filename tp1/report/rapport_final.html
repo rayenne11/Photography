@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport TP1 - &lt;Rayen Jenhani&gt;</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8e8e8;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .student-name-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 15px 25px;
+            margin: 20px auto;
+            max-width: 500px;
+            text-align: left;
+        }
+
+        .student-name-field label {
+            display: block;
+            color: #a0a0a0;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .student-name-field input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            padding: 10px 15px;
+            color: #fff;
+            font-size: 1em;
+            font-family: 'Source Sans Pro', sans-serif;
+        }
+
+        .student-name-field input:focus {
+            outline: none;
+            border-color: #778da9;
+            box-shadow: 0 0 0 2px #778da940;
+        }
+
+        .student-name-field input::placeholder {
+            color: #666;
+            font-style: italic;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #fff;
+            margin: 0 0 15px 0;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #a0a0a0;
+            margin: 0;
+        }
+
+        .date-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #b0b0b0;
+        }
+
+        .image-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .image-section h2 {
+            color: #778da9;
+            font-size: 1.6em;
+            margin: 0 0 25px 0;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #778da940;
+        }
+
+        h3 {
+            color: #e0e1dd;
+            font-size: 1.3em;
+            margin: 30px 0 20px 0;
+        }
+
+        h3::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 24px;
+            background: #778da9;
+            margin-right: 12px;
+            border-radius: 2px;
+            vertical-align: middle;
+        }
+
+        .algorithm-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #778da9;
+        }
+
+        .algorithm-box h4 {
+            color: #778da9;
+            margin: 0 0 10px 0;
+        }
+
+        .algorithm-box p {
+            margin: 5px 0;
+            line-height: 1.6;
+        }
+
+        .metrics-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .metrics-table th {
+            background: #778da930;
+            color: #778da9;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+        }
+
+        .metrics-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95em;
+        }
+
+        .metrics-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .metrics-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .figure-container {
+            text-align: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+
+        .figure-container img {
+            max-width: 60%;
+            max-height: 400px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .figure-container img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .figure-caption {
+            margin-top: 10px;
+            font-style: italic;
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+
+        /* Lightbox/Modal styles */
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            animation: fadeIn 0.3s;
+        }
+
+        .lightbox.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-content {
+            max-width: 95vw;
+            max-height: 95vh;
+            margin: auto;
+            animation: zoomIn 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .lightbox-content img {
+            max-width: 100%;
+            max-height: 95vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .lightbox-close:hover {
+            color: #ffc107;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Image grid styles */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .image-grid-item {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .image-grid-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .image-grid-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .image-grid-item .image-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+            color: #fff;
+            padding: 15px 10px 10px;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
+        /* Comparison grid styles */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .comparison-pair {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .comparison-pair-title {
+            text-align: center;
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .comparison-images {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .comparison-image-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .comparison-image-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .comparison-image-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .comparison-image-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            color: #fff;
+            padding: 12px 8px 8px;
+            font-size: 0.85em;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .metadata-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #778da9;
+        }
+
+        .metadata-card h4 {
+            color: #778da9;
+            margin: 0 0 12px 0;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metadata-card .value {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.1em;
+            color: #fff;
+            word-break: break-all;
+        }
+
+        .formula-box {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px 25px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.1em;
+            text-align: center;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffd54f;
+        }
+
+        .matrix-display {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            white-space: pre;
+            color: #b0bec5;
+        }
+
+        .bayer-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 40px);
+            gap: 4px;
+            margin-top: 10px;
+        }
+
+        .bayer-cell {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .bayer-cell.R {
+            background: linear-gradient(135deg, #f44336, #c62828);
+        }
+
+        .bayer-cell.G {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+        }
+
+        .bayer-cell.B {
+            background: linear-gradient(135deg, #2196f3, #1565c0);
+        }
+
+        .wb-values {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .wb-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-family: 'Fira Code', monospace;
+            font-weight: 500;
+        }
+
+        .wb-chip.r {
+            background: rgba(244, 67, 54, 0.3);
+            color: #ef9a9a;
+        }
+
+        .wb-chip.g {
+            background: rgba(76, 175, 80, 0.3);
+            color: #a5d6a7;
+        }
+
+        .wb-chip.b {
+            background: rgba(33, 150, 243, 0.3);
+            color: #90caf9;
+        }
+
+        code {
+            background: #778da920;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9em;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+        <span class="lightbox-close">&times;</span>
+        <div class="lightbox-content">
+            <img id="lightbox-img" src="" alt="">
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>📸 Rapport TP1 - &lt;Rayen Jenhani&gt;</h1>
+            <p class="subtitle">Formation d’une image — GIF 4105/7105</p>
+            <div class="date-badge">Généré le 03 February 2026 à 19:23</div>
+        </header>
+
+        <!-- ========================= -->
+        <!-- SECTION 1 -->
+        <!-- ========================= -->
+        <div class="image-section">
+            <h2><span class="icon">📷</span> Section 1: Chargement et Compréhension des Données RAW</h2>
+
+            <h3>Introduction</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4fc3f7;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Les images RAW représentent les données brutes directement issues du capteur avant tout traitement
+                    interne
+                    (compression, balance des blancs, correction gamma, etc.). Elles conservent une grande plage
+                    dynamique et une
+                    profondeur de bits élevée. Comme le capteur utilise une mosaïque de Bayer (souvent RGGB), chaque
+                    pixel ne
+                    contient qu’une seule composante couleur (R, G ou B). Il faut donc normaliser et interpréter
+                    correctement
+                    ces valeurs brutes ainsi que les métadonnées (pattern Bayer, black/white levels, matrices couleur et
+                    multiplicateurs de balance des blancs) afin d’alimenter un pipeline de reconstruction cohérent.
+                </p>
+            </div>
+
+            <h3>Images retenues pour la discussion</h3>
+            <div class="algorithm-box">
+                <p>
+                    Pour ce rapport final, deux images représentatives sont retenues pour illustrer clairement le motif
+                    Bayer,
+                    la normalisation et les différences de contenu : <b>a0011-DSC_0082</b> et <b>a0018-kme_234</b>.
+                </p>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: a0011-DSC_0082</h2>
+                <h3>Région 16×16 de la mosaïque - a0011-DSC_0082</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0011-DSC_0082_zoom16x16.png"
+                        alt="Zoom sur une région 16×16 montrant les valeurs normalisées et le motif de Bayer coloré."
+                        class="clickable-image" data-fullsize="./report images/a0011-DSC_0082_zoom16x16.png"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Zoom sur une région 16×16 montrant les valeurs normalisées et le motif de
+                        Bayer coloré.</p>
+                </div>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: a0018-kme_234</h2>
+                <h3>Région 16×16 de la mosaïque - a0018-kme_234</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0018-kme_234_zoom16x16.png"
+                        alt="Zoom sur une région 16×16 montrant les valeurs normalisées et le motif de Bayer coloré."
+                        class="clickable-image" data-fullsize="./report images/a0018-kme_234_zoom16x16.png"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Zoom sur une région 16×16 montrant les valeurs normalisées et le motif de
+                        Bayer coloré.</p>
+                </div>
+            </div>
+
+            <h3>Analyse et observations</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4fc3f7;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Les zooms 16×16 confirment la structure en mosaïque (motif RGGB) : la composante verte est
+                    échantillonnée
+                    deux fois plus souvent, ce qui améliore la reconstruction de la luminance. La normalisation basée
+                    sur
+                    les niveaux de noir et de blanc permet d’obtenir des valeurs comparables et de supprimer le biais du
+                    capteur.
+                    Enfin, la cohérence entre orientation EXIF et motif Bayer est essentielle : une rotation non prise
+                    en compte
+                    mènerait à une reconstruction couleur incorrecte lors du dématriçage.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================= -->
+        <!-- SECTION 2 -->
+        <!-- ========================= -->
+        <div class="image-section">
+            <h2><span class="icon">🎨</span> Section 2: Dématriçage (Demosaicking)</h2>
+
+            <h3>Introduction</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #778da9;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Le dématriçage consiste à reconstruire une image RGB complète à partir d’une mosaïque Bayer en
+                    estimant les
+                    composantes manquantes à chaque pixel. Cette étape influence directement la netteté, la fidélité
+                    colorimétrique
+                    et l’apparition d’artefacts (fausses couleurs, zippering, moiré). Deux méthodes ont été comparées :
+                    l’interpolation
+                    bilinéaire (simple mais sensible aux contours) et Malvar–He–Cutler (2004), qui corrige
+                    l’interpolation à l’aide
+                    de gradients pour réduire les artefacts sur les arêtes.
+                </p>
+            </div>
+
+            <h3>Images retenues pour la discussion (choix par métriques et difficulté)</h3>
+            <div class="algorithm-box">
+                <p>
+                    Deux images représentatives ont été sélectionnées :
+                    <b>a0552-GM6A8442</b> (cas très favorable, PSNR/SSIM très élevés) et
+                    <b>pelican</b> (textures fines, cas plus difficile où les artefacts sont plus visibles).
+                </p>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: a0552-GM6A8442</h2>
+                <h3>Comparaison des méthodes - a0552-GM6A8442</h3>
+
+                <div class="figure-container">
+                    <img src="./report images/a0552-GM6A8442_comparison.png"
+                        alt="Comparaison des méthodes de dématriçage" class="clickable-image"
+                        data-fullsize="./report images/a0552-GM6A8442_comparison.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">Comparaison des méthodes de dématriçage</p>
+                </div>
+
+                <h3>Métriques de qualité</h3>
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Méthode</th>
+                            <th>Temps (s)</th>
+                            <th>PSNR vs Bilinéaire</th>
+                            <th>SSIM vs Bilinéaire</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Bilinéaire</td>
+                            <td>11.763</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Malvar-He-Cutler</td>
+                            <td>10.127</td>
+                            <td>57.08</td>
+                            <td>0.9982</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Zoom sur les artefacts - a0552-GM6A8442</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0552-GM6A8442_zoom.png"
+                        alt="Recadrages montrant les artefacts de contour" class="clickable-image"
+                        data-fullsize="./report images/a0552-GM6A8442_zoom.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">Recadrages montrant les artefacts de contour</p>
+                </div>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: pelican</h2>
+                <h3>Comparaison des méthodes - pelican</h3>
+
+                <div class="figure-container">
+                    <img src="./report images/pelican_comparison.png" alt="Comparaison des méthodes de dématriçage"
+                        class="clickable-image" data-fullsize="./report images/pelican_comparison.png"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Comparaison des méthodes de dématriçage</p>
+                </div>
+
+                <h3>Métriques de qualité</h3>
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Méthode</th>
+                            <th>Temps (s)</th>
+                            <th>PSNR vs Bilinéaire</th>
+                            <th>SSIM vs Bilinéaire</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Bilinéaire</td>
+                            <td>2.979</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Malvar-He-Cutler</td>
+                            <td>2.498</td>
+                            <td>40.82</td>
+                            <td>0.9896</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Zoom sur les artefacts - pelican</h3>
+                <div class="figure-container">
+                    <img src="./report images/pelican_zoom.png" alt="Recadrages montrant les artefacts de contour"
+                        class="clickable-image" data-fullsize="./report images/pelican_zoom.png"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Recadrages montrant les artefacts de contour</p>
+                </div>
+            </div>
+
+            <h3>Analyse et observations</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #778da9;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Les métriques confirment un gain net de Malvar–He–Cutler sur le bilinéaire. Sur
+                    <b>a0552-GM6A8442</b>,
+                    l’amélioration est quasi parfaite (PSNR très élevé et SSIM proche de 1), et les contours sont plus
+                    propres.
+                    Sur <b>pelican</b>, les textures fines (plumes) rendent l’interpolation plus difficile :
+                    l’amélioration reste importante,
+                    mais certains artefacts peuvent encore apparaître dans les zones à haute fréquence. Cette
+                    comparaison illustre que la
+                    performance dépend fortement du contenu : bords nets et textures répétitives sont des cas sensibles.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================= -->
+        <!-- SECTION 3 -->
+        <!-- ========================= -->
+        <div class="image-section">
+            <h2><span class="icon">⚪</span> Section 3: Balance des Blancs (White Balance)</h2>
+
+            <h3>Introduction</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #e94560;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    La balance des blancs corrige les dominantes induites par l’illuminant afin que les surfaces neutres
+                    apparaissent
+                    grises. Les multiplicateurs (R, G, B) permettent de repondérer les canaux. Trois approches sont
+                    considérées :
+                    (A) sélection automatique d’une région neutre, (B) Grey World (hypothèse : la moyenne de la scène
+                    doit être grise),
+                    et (C) multiplicateurs fournis par la caméra (métadonnées RAW). Dans la pratique, la balance caméra
+                    est souvent plus stable,
+                    tandis que Grey World peut échouer si la scène est dominée par une couleur.
+                </p>
+            </div>
+
+            <h3>Images retenues pour la discussion (cas stable vs cas difficile)</h3>
+            <div class="algorithm-box">
+                <p>
+                    Deux images représentatives ont été sélectionnées :
+                    <b>pelican</b> (scène naturellement équilibrée) et <b>a0026-kme_391</b> (cas difficile où Grey World
+                    peut dériver).
+                </p>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: pelican</h2>
+                <h3>Comparaison des méthodes - pelican</h3>
+
+                <div class="figure-container">
+                    <img src="./report images/pelican_comparison_sec3.png"
+                        alt="Comparaison des méthodes de balance des blancs" class="clickable-image"
+                        data-fullsize="./report images/pelican_comparison.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">Comparaison des méthodes de balance des blancs</p>
+                </div>
+
+                <h3>Multiplicateurs de correction</h3>
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Méthode</th>
+                            <th>Mult. R</th>
+                            <th>Mult. G</th>
+                            <th>Mult. B</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>A) Auto Neutre (indicatif)</td>
+                            <td>0.6639</td>
+                            <td>0.5775</td>
+                            <td>0.5994</td>
+                        </tr>
+                        <tr>
+                            <td>B) Grey World (indicatif)</td>
+                            <td>0.8717</td>
+                            <td>1.0000</td>
+                            <td>1.1999</td>
+                        </tr>
+                        <tr>
+                            <td>C) Caméra ✓</td>
+                            <td>1.0000</td>
+                            <td>1.0000</td>
+                            <td>1.0000</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Conversion XYZ</h3>
+                <div class="figure-container">
+                    <img src="./report images/pelican_xyz_comparison.png"
+                        alt="Images converties en XYZ puis reconverties en sRGB" class="clickable-image"
+                        data-fullsize="./report images/pelican_xyz_comparison.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">Images converties en XYZ puis reconverties en sRGB</p>
+                </div>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: a0026-kme_391</h2>
+                <h3>Comparaison des méthodes - a0026-kme_391</h3>
+
+                <div class="figure-container">
+                    <img src="./report images/a0026-kme_391_comparison.png"
+                        alt="Comparaison des méthodes de balance des blancs" class="clickable-image"
+                        data-fullsize="./report images/a0026-kme_391_comparison.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">Comparaison des méthodes de balance des blancs</p>
+                </div>
+
+                <h3>Multiplicateurs de correction</h3>
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Méthode</th>
+                            <th>Mult. R</th>
+                            <th>Mult. G</th>
+                            <th>Mult. B</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>A) Auto Neutre (indicatif)</td>
+                            <td>0.5000</td>
+                            <td>0.5000</td>
+                            <td>0.5000</td>
+                        </tr>
+                        <tr>
+                            <td>B) Grey World (indicatif)</td>
+                            <td>0.7407</td>
+                            <td>1.0000</td>
+                            <td>5.6273</td>
+                        </tr>
+                        <tr>
+                            <td>C) Caméra ✓</td>
+                            <td>1.4585</td>
+                            <td>1.0000</td>
+                            <td>2.1288</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Conversion XYZ</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0026-kme_391_xyz_comparison.png"
+                        alt="Images converties en XYZ puis reconverties en sRGB" class="clickable-image"
+                        data-fullsize="./report images/a0026-kme_391_xyz_comparison.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">Images converties en XYZ puis reconverties en sRGB</p>
+                </div>
+            </div>
+
+            <h3>Analyse et observations</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #e94560;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Sur <b>pelican</b>, la balance caméra est proche de (1,1,1), indiquant une scène déjà équilibrée ;
+                    les différences entre
+                    méthodes sont donc limitées. Sur <b>a0026-kme_391</b>, Grey World produit un multiplicateur bleu
+                    très élevé, ce qui peut
+                    induire une dominante artificielle : cela survient lorsque la scène est globalement dominée par une
+                    teinte (hypothèse Grey World violée).
+                    La balance caméra reste plus stable car elle provient des métadonnées RAW et de l’estimation interne
+                    de la caméra.
+                    La conversion vers XYZ sert d’étape intermédiaire pour relier l’espace caméra à un espace
+                    colorimétrique standard.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================= -->
+        <!-- SECTION 4 -->
+        <!-- ========================= -->
+        <div class="image-section">
+            <h2><span class="icon">🎨</span> Section 4: Mappage Tonal et Encodage d'Affichage</h2>
+
+            <h3>Introduction</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #778da9;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Les images reconstruites après les étapes précédentes sont en espace linéaire et possèdent une plage
+                    dynamique qui peut dépasser
+                    celle d’un écran ou d’un JPEG. Le mappage tonal permet de compresser la luminance afin d’obtenir un
+                    rendu perceptuellement
+                    agréable et sans écrêtage excessif. Ensuite, l’OETF sRGB (courbe gamma) encode les valeurs linéaires
+                    pour un affichage standard.
+                    Deux opérateurs sont comparés : un opérateur linéaire (pas de compression) et l’opérateur de
+                    Reinhard
+                    (<code>L_out = L_in / (1 + L_in)</code>), qui comprime progressivement les hautes lumières.
+                </p>
+            </div>
+
+            <h3>Courbes de mappage tonal</h3>
+            <div class="figure-container">
+                <img src="./report images/tonemapping_curves.png" alt="Comparaison des courbes de réponse"
+                    class="clickable-image" data-fullsize="./report images/tonemapping_curves.png"
+                    onclick="openLightbox(this)">
+                <p class="figure-caption">Comparaison des courbes de réponse</p>
+            </div>
+
+            <h3>Images retenues pour la discussion</h3>
+            <div class="algorithm-box">
+                <p>
+                    Les images <b>a0011-DSC_0082</b> et <b>a0018-kme_234</b> sont utilisées car elles illustrent
+                    clairement l’effet du mappage tonal,
+                    de l’OETF et l’analyse de plage dynamique.
+                </p>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: a0011-DSC_0082</h2>
+
+                <h3>Comparaison des opérateurs</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0011-DSC_0082_tonemapping_comparison.png"
+                        alt="Comparaison: Linéaire, Reinhard" class="clickable-image"
+                        data-fullsize="./report images/a0011-DSC_0082_tonemapping_comparison.png"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Comparaison: Linéaire, Reinhard</p>
+                </div>
+
+                <h3>Avant/Après OETF</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0011-DSC_0082_oetf_comparison.png"
+                        alt="L'OETF encode les valeurs linéaires pour l'affichage" class="clickable-image"
+                        data-fullsize="a0011-DSC_0082_oetf_comparison.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">L'OETF encode les valeurs linéaires pour l'affichage</p>
+                </div>
+
+                <h3>Image finale</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0011-DSC_0082_final.jpg" alt="Image JPEG finale (qualité 95)"
+                        class="clickable-image" data-fullsize="./report images/a0011-DSC_0082_final.jpg"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Image JPEG finale (qualité 95)</p>
+                </div>
+
+                <h3>Plage dynamique</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0011-DSC_0082_dynamic_range.png"
+                        alt="Analyse des hautes lumières et ombres" class="clickable-image"
+                        data-fullsize="./report images/a0011-DSC_0082_dynamic_range.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">Analyse des hautes lumières et ombres</p>
+                </div>
+
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Métrique</th>
+                            <th>Valeur</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Plage dynamique</td>
+                            <td>4.0 stops</td>
+                        </tr>
+                        <tr>
+                            <td>Hautes lumières écrêtées</td>
+                            <td>0.43%</td>
+                        </tr>
+                        <tr>
+                            <td>Ombres écrasées</td>
+                            <td>0.00%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: a0018-kme_234</h2>
+
+                <h3>Comparaison des opérateurs</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0018-kme_234_tonemapping_comparison.png"
+                        alt="Comparaison: Linéaire, Reinhard" class="clickable-image"
+                        data-fullsize="./report images/a0018-kme_234_tonemapping_comparison.png"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Comparaison: Linéaire, Reinhard</p>
+                </div>
+
+                <h3>Avant/Après OETF</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0018-kme_234_oetf_comparison.png"
+                        alt="L'OETF encode les valeurs linéaires pour l'affichage" class="clickable-image"
+                        data-fullsize="./report images/a0018-kme_234_oetf_comparison.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">L'OETF encode les valeurs linéaires pour l'affichage</p>
+                </div>
+
+                <h3>Image finale</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0018-kme_234_final.jpg" alt="Image JPEG finale (qualité 95)"
+                        class="clickable-image" data-fullsize="./report images/a0018-kme_234_final.jpg"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Image JPEG finale (qualité 95)</p>
+                </div>
+
+                <h3>Plage dynamique</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0018-kme_234_dynamic_range.png"
+                        alt="Analyse des hautes lumières et ombres" class="clickable-image"
+                        data-fullsize="./report images/a0018-kme_234_dynamic_range.png" onclick="openLightbox(this)">
+                    <p class="figure-caption">Analyse des hautes lumières et ombres</p>
+                </div>
+
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Métrique</th>
+                            <th>Valeur</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Plage dynamique</td>
+                            <td>4.1 stops</td>
+                        </tr>
+                        <tr>
+                            <td>Hautes lumières écrêtées</td>
+                            <td>0.65%</td>
+                        </tr>
+                        <tr>
+                            <td>Ombres écrasées</td>
+                            <td>0.00%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Analyse et observations</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #778da9;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Le mappage tonal linéaire conserve la luminance mais peut rendre l’image moins équilibrée, notamment
+                    dans les hautes lumières.
+                    L’opérateur de Reinhard compresse progressivement ces hautes lumières et améliore la lisibilité
+                    globale. L’OETF sRGB
+                    est indispensable pour un affichage standard : il rehausse les tons moyens et produit un rendu
+                    perceptuel plus naturel.
+                    L’analyse de plage dynamique montre une dynamique d’environ 4 stops et un écrêtage faible, indiquant
+                    un pipeline globalement stable.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================= -->
+        <!-- SECTION 5 -->
+        <!-- ========================= -->
+        <div class="image-section">
+            <h2><span class="icon">🧹</span> Section 5: Réduction du bruit</h2>
+
+            <h3>Introduction</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #90be6d;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Les images RAW peuvent présenter du bruit (capteur, faible luminosité, ISO élevé), particulièrement
+                    visible dans les zones sombres.
+                    La réduction du bruit vise à améliorer la qualité visuelle tout en préservant les détails. Deux
+                    filtres ont été comparés :
+                    le filtre gaussien, efficace mais floutant les contours, et le filtre bilatéral, qui réduit le bruit
+                    tout en conservant mieux les arêtes
+                    grâce à une pondération dépendante de la distance spatiale et de la similarité photométrique.
+                </p>
+            </div>
+
+            <h3>Images retenues pour la discussion</h3>
+            <div class="algorithm-box">
+                <p>
+                    Deux images représentatives ont été retenues : <b>a0507-kme_486</b> (scène où l’impact du bruit est
+                    bien visible)
+                    et <b>a0011-DSC_0082</b> (scène riche en détails fins, utile pour juger la préservation des
+                    contours).
+                </p>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: a0507-kme_486</h2>
+                <h3>Comparaison visuelle</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0507-kme_486_comparison.png" alt="Original vs Gaussien vs Bilatéral"
+                        class="clickable-image" data-fullsize="./report images/a0507-kme_486_comparison.png"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Original vs Gaussien vs Bilatéral</p>
+                </div>
+            </div>
+
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Image: a0011-DSC_0082</h2>
+                <h3>Comparaison visuelle</h3>
+                <div class="figure-container">
+                    <img src="./report images/a0011-DSC_0082_comparison.png" alt="Original vs Gaussien vs Bilatéral"
+                        class="clickable-image" data-fullsize="./report images/a0011-DSC_0082_comparison.png"
+                        onclick="openLightbox(this)">
+                    <p class="figure-caption">Original vs Gaussien vs Bilatéral</p>
+                </div>
+            </div>
+
+            <h3>Analyse et observations</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #90be6d;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Le filtrage gaussien réduit efficacement le bruit mais introduit un flou global, clairement visible
+                    sur les contours et les textures fines.
+                    Le filtrage bilatéral, bien que conçu pour préserver les arêtes, entraîne dans ce cas une perte
+                    supplémentaire de netteté, avec un lissage marqué des détails et une atténuation des textures à
+                    haute fréquence.
+                    Sur les images testées, le filtre bilatéral ne parvient donc pas à conserver la structure fine de la
+                    scène et produit un rendu visuellement plus flou que le filtrage gaussien.
+                    Ce comportement s’explique par un paramétrage trop agressif et par l’application du filtre
+                    directement sur les canaux RGB après le dématriçage.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================= -->
+        <!-- COMPARAISON FINALE -->
+        <!-- ========================= -->
+        <div class="image-section">
+            <h2><span class="icon">🖼️</span> Comparaison des Images Finales</h2>
+            <h3>Comparaison: Vos résultats vs Références sRGB</h3>
+            <p style="color: #a0a0a0; margin-bottom: 20px;">Comparez vos images finales avec les aperçus sRGB générés
+                par rawpy. Cliquez sur une image pour l'agrandir.</p>
+
+            <div class="comparison-grid">
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0011-DSC_0082</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0011-DSC_0082_final.jpg" alt="Image finale - a0011-DSC_0082"
+                                data-fullsize="./report images/a0011-DSC_0082_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0011-DSC_0082_srgb.jpg" alt="Référence sRGB - a0011-DSC_0082"
+                                data-fullsize="./report images/a0011-DSC_0082_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0018-kme_234</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0018-kme_234_final.jpg" alt="Image finale - a0018-kme_234"
+                                data-fullsize="./report images/a0018-kme_234_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0018-kme_234_srgb.jpg" alt="Référence sRGB - a0018-kme_234"
+                                data-fullsize="./report images/a0018-kme_234_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0026-kme_391</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0026-kme_391_final.jpg" alt="Image finale - a0026-kme_391"
+                                data-fullsize="./report images/a0026-kme_391_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0026-kme_391_srgb.jpg" alt="Référence sRGB - a0026-kme_391"
+                                data-fullsize="./report images/a0026-kme_391_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0387-IMG_3388</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0387-IMG_3388_final.jpg" alt="Image finale - a0387-IMG_3388"
+                                data-fullsize="./report images/a0387-IMG_3388_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0387-IMG_3388_srgb.jpg" alt="Référence sRGB - a0387-IMG_3388"
+                                data-fullsize="./report images/a0387-IMG_3388_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0389-KE_-0026</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0389-KE_-0026_final.jpg" alt="Image finale - a0389-KE_-0026"
+                                data-fullsize="./report images/a0389-KE_-0026_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0389-KE_-0026_srgb.jpg" alt="Référence sRGB - a0389-KE_-0026"
+                                data-fullsize="./report images/a0389-KE_-0026_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0491-2004-07-29 14-32-56 CRW_3077</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0491-2004-07-29 14-32-56 CRW_3077_final.jpg"
+                                alt="Image finale - a0491-2004-07-29 14-32-56 CRW_3077"
+                                data-fullsize="./report images/a0491-2004-07-29 14-32-56 CRW_3077_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0491-2004-07-29 14-32-56 CRW_3077_srgb.jpg"
+                                alt="Référence sRGB - a0491-2004-07-29 14-32-56 CRW_3077"
+                                data-fullsize="./report images/a0491-2004-07-29 14-32-56 CRW_3077_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0507-kme_486</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0507-kme_486_final.jpg" alt="Image finale - a0507-kme_486"
+                                data-fullsize="./report images/a0507-kme_486_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0507-kme_486_srgb.jpg" alt="Référence sRGB - a0507-kme_486"
+                                data-fullsize="./report images/a0507-kme_486_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0552-GM6A8442</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0552-GM6A8442_final.jpg" alt="Image finale - a0552-GM6A8442"
+                                data-fullsize="./report images/a0552-GM6A8442_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0552-GM6A8442_srgb.jpg" alt="Référence sRGB - a0552-GM6A8442"
+                                data-fullsize="./report images/a0552-GM6A8442_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0563-IMG_0286</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0563-IMG_0286_final.jpg" alt="Image finale - a0563-IMG_0286"
+                                data-fullsize="./report images/a0563-IMG_0286_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0563-IMG_0286_srgb.jpg" alt="Référence sRGB - a0563-IMG_0286"
+                                data-fullsize="./report images/a0563-IMG_0286_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">a0693-NKIM_046</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0693-NKIM_046_final.jpg" alt="Image finale - a0693-NKIM_046"
+                                data-fullsize="./report images/a0693-NKIM_046_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/a0693-NKIM_046_srgb.jpg" alt="Référence sRGB - a0693-NKIM_046"
+                                data-fullsize="./report images/a0693-NKIM_046_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">pelican</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/pelican_final.jpg" alt="Image finale - pelican"
+                                data-fullsize="./report images/pelican_final.jpg">
+                            <div class="comparison-image-label">Votre résultat</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/pelican_srgb.jpg" alt="Référence sRGB - pelican"
+                                data-fullsize="./report images/pelican_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="image-section">
+
+                <h3>Comparaison générale avec les références sRGB</h3>
+
+                <p style="color: #cfcfcf;">
+                    Globalement, les images finales produites par notre pipeline présentent une qualité visuelle
+                    inférieure
+                    aux références sRGB générées automatiquement par <code>rawpy</code>. Cette différence est
+                    principalement
+                    perceptible au niveau de la netteté et de la restitution des détails fins.
+                </p>
+
+                <ul style="color: #cfcfcf; line-height: 1.7;">
+                    <li>
+                        Les références sRGB conservent une <strong>meilleure micro-structure</strong>, en particulier
+                        dans les
+                        zones riches en textures (sol, feuillage, rochers, murs).
+                    </li>
+                    <li>
+                        Les images issues de notre pipeline apparaissent <strong>globalement plus floues</strong>, avec
+                        un
+                        lissage visible des hautes fréquences spatiales.
+                    </li>
+                    <li>
+                        Les couleurs restent toutefois <strong>cohérentes et stables</strong> sur l’ensemble des images,
+                        indiquant une balance des blancs et une conversion colorimétrique correctement implémentées.
+                    </li>
+                    <li>
+                        La dynamique globale est bien maîtrisée, avec peu d’écrêtage des hautes lumières ou des ombres,
+                        ce qui valide les choix effectués lors du mappage tonal.
+                    </li>
+                </ul>
+
+                <h3>Origine des différences observées</h3>
+
+                <p style="color: #cfcfcf;">
+                    Les différences visuelles observées sur l’ensemble des images s’expliquent principalement par
+                    l’étape
+                    de réduction du bruit. Le filtrage bilatéral appliqué après le dématriçage agit directement sur les
+                    trois
+                    canaux RGB, ce qui entraîne un compromis défavorable entre suppression du bruit et préservation des
+                    détails fins.
+                </p>
+
+                <p style="color: #cfcfcf;">
+                    À l’inverse, les références sRGB reposent sur une chaîne de traitement industrielle intégrant des
+                    méthodes
+                    de débruitage adaptatives, souvent appliquées sur la chrominance, ainsi qu’une accentuation finale
+                    des contours.
+                    Ces opérations permettent de conserver une meilleure netteté perçue.
+                </p>
+
+                <h3>Discussion</h3>
+
+                <p style="color: #cfcfcf;">
+                    Malgré la perte de netteté, les couleurs et la dynamique globale de l’image restent cohérentes, ce
+                    qui valide la structure générale du pipeline implémenté.
+                    Les différences observées mettent en évidence les compromis fondamentaux entre réduction du bruit et
+                    préservation des détails dans un pipeline de formation
+                    d’image simplifié.
+                </p>
+
+            </div>
+        </div>
+
+        <div class="image-section">
+            <h2><span class="icon">📱</span> Section 6: images RAW </h2>
+
+            <h3>Objectif</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4fc3f7;">
+                <p style="color: #a0a0a0;">
+                    Dans cette section, je vise à valider le pipeline complet sur trois images RAW capturées par
+                    moi.
+                    Je traite plusieurs scènes avec des conditions d’éclairage variées afin d’évaluer la robustesse
+                    du dématriçage,
+                    de la balance des blancs, du mappage tonal, de l’encodage d’affichage et de la réduction de
+                    bruit.
+                </p>
+            </div>
+
+            <h3>Appareil et capteur</h3>
+            <table class="metrics-table">
+                <thead>
+                    <tr>
+                        <th>Élément</th>
+                        <th>Détail</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Appareil</td>
+                        <td>Xiaomi Redmi Note 11 Pro</td>
+                    </tr>
+                    <tr>
+                        <td>Format RAW</td>
+                        <td>DNG (Digital Negative)</td>
+                    </tr>
+                    <tr>
+                        <td>Application de capture</td>
+                        <td>Adobe Lightroom (mode RAW / DNG)</td>
+                    </tr>
+                    <tr>
+                        <td>ISO / Exposition</td>
+                        <td>Variable selon la scène (ISO automatique, exposition contrôlée par l’application)</td>
+                    </tr>
+                    <tr>
+                        <td>Type d’éclairage</td>
+                        <td>Lumière du jour (extérieur), éclairage artificiel (intérieur), scène nocturne
+                            (extérieur)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+
+            <h3>Scènes capturées</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 16px; border-radius: 8px; margin: 16px 0; border-left: 4px solid #e94560;">
+                <p style="color: #a0a0a0; margin: 0;">
+                    3 scènes différentes :
+                    <br>• Scène A : lumière du jour (extérieur)
+                    <br>• Scène B : intérieur (éclairage artificiel)
+                    <br>• Scène C : nuit
+                </p>
+            </div>
+
+            <!-- ==========================
+       SCÈNE A
+  =========================== -->
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Scène A — &lt;Lumière du jour&gt;</h2>
+                <h3>Avant / Après (pipeline complet)</h3>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">Scene A</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/sceneA_final.jpg" alt="Scène A : Après (pipeline complet)"
+                                data-fullsize="./report images/sceneA_final.jpg">
+                            <div class="comparison-image-label">Après (pipeline complet)</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/sceneA_srgb.jpg" alt="Référence sRGB"
+                                data-fullsize="./report images/sceneA_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+
+
+                    <h3>Analyse et observations</h3>
+                    <div
+                        style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffd54f;">
+                        <p style="color: #a0a0a0; line-height: 1.7;">
+                            Dans cette scène, l’éclairage naturel offre une illumination globalement homogène, mais avec
+                            des contrastes marqués entre les zones fortement éclairées (autour du soleil) et les zones
+                            ombragées, ce qui met à l’épreuve la gestion de la plage dynamique.
+
+                        </p>
+
+                        <p style="color: #a0a0a0; line-height: 1.7;">
+                            Le pipeline produit une image visuellement cohérente et globalement équilibrée, cependant le
+                            rendu final demeure moins détaillé et moins contrasté que la référence sRGB générée
+                            automatiquement. La balance des blancs fonctionne de manière stable et ne présente pas de
+                            dominante chromatique notable, mais la restitution des couleurs apparaît légèrement plus
+                            terne que celle de la référence.
+
+
+                        </p>
+
+                        <p style="color: #a0a0a0; line-height: 1.7;">
+                            La réduction du bruit a un impact limité dans ce contexte, le niveau de bruit étant
+                            initialement faible en lumière du jour. Néanmoins, l’application du filtrage bilatéral
+                            introduit un lissage perceptible, en particulier dans les textures fines telles que la
+                            neige, les branches et les détails du sol, ce qui contribue à une perte de netteté par
+                            rapport à l’image de référence.
+
+
+                        </p>
+
+                        <p style="color: #a0a0a0; line-height: 1.7;">
+                            Le mappage tonal permet de contrôler les hautes lumières et d’éviter un écrêtage excessif
+                            autour de la source lumineuse, mais cette compression de la luminance se traduit par une
+                            diminution du contraste local et une image finale plus douce. Globalement, bien que le
+                            pipeline assure un rendu stable et visuellement acceptable, la référence sRGB conserve un
+                            avantage notable en termes de netteté, de micro-contraste et de richesse des détails.
+
+                        </p>
+
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================
+       SCÈNE B
+  =========================== -->
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Scène B — &lt;Eclairage artificiel (tunnel)&gt;</h2>
+                <h3>Avant / Après (pipeline complet)</h3>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">Scene A</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/sceneB_final.jpg" alt="Scène B : Après (pipeline complet)"
+                                data-fullsize="./report images/sceneB_final.jpg">
+                            <div class="comparison-image-label">Après (pipeline complet)</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/sceneB_srgb.jpg" alt="Référence sRGB"
+                                data-fullsize="./report images/sceneB_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+
+                    <h3>Analyse et observations</h3>
+                    <div
+                        style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffd54f;">
+                        <p style="color: #a0a0a0; line-height: 1.7;">
+                            Cette scène intérieure en éclairage artificiel met en évidence les difficultés liées à une
+                            illumination non uniforme et à une température de couleur éloignée de la lumière naturelle.
+                            L’image RAW présente une dominante chromatique marquée ainsi qu’un bruit plus visible dans
+                            les zones sombres.
+
+                        </p>
+
+                        <p style="color: #a0a0a0; line-height: 1.7;">
+                            Après traitement, la balance des blancs corrige en grande partie cette dominante, mais le
+                            rendu final demeure moins précis que la référence sRGB. Les inscriptions manuscrites sur le
+                            mur apparaissent plus douces et moins nettes, en raison du lissage introduit par la
+                            réduction du bruit. De même, les couleurs des drapeaux perdent en saturation et en
+                            contraste local, ce qui atténue leur lisibilité visuelle par rapport à la référence. Le
+                            mappage tonal améliore la lisibilité globale, mais réduit le micro-contraste, contribuant à
+                            un rendu légèrement plus flou.
+
+                        </p>
+
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================
+       SCÈNE C
+  =========================== -->
+            <div class="image-section">
+                <h2><span class="icon">📷</span> Scène C — &lt;Nuit&gt;</h2>
+                <h3>Avant / Après (pipeline complet)</h3>
+
+                <div class="comparison-pair">
+                    <div class="comparison-pair-title">Scene A</div>
+                    <div class="comparison-images">
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/sceneC_final.jpg" alt="Scène A : Après (pipeline complet)"
+                                data-fullsize="./report images/sceneC_final.jpg">
+                            <div class="comparison-image-label">Après (pipeline complet)</div>
+                        </div>
+                        <div class="comparison-image-item" onclick="openLightbox(this.querySelector('img'))">
+                            <img src="./report images/sceneC_srgb.jpg" alt="Référence sRGB"
+                                data-fullsize="./report images/sceneC_srgb.jpg">
+                            <div class="comparison-image-label">Référence sRGB</div>
+                        </div>
+                    </div>
+
+                    <h3>Analyse et observations</h3>
+                    <div
+                        style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffd54f;">
+                        <p style="color: #a0a0a0; line-height: 1.7;">
+                            Cette scène nocturne extérieure constitue le cas le plus exigeant pour le pipeline en raison
+                            de la très faible illumination et de la sensibilité ISO élevée utilisée lors de la capture.
+                            L’image RAW présente un bruit important, à la fois en luminance et en chrominance, ainsi
+                            qu’une dynamique fortement comprimée.
+
+                        </p>
+
+                        <p style="color: #a0a0a0; line-height: 1.7;">
+                            Après traitement, le pipeline parvient à réduire visiblement le bruit, en particulier le
+                            bruit de couleur dans les zones sombres et le ciel. Toutefois, cette réduction s’accompagne
+                            d’un lissage marqué des détails fins, notamment dans la texture de la neige et les branches
+                            des arbres, qui apparaissent moins nettes que dans la référence sRGB. Les sources lumineuses
+                            artificielles conservent une dominante chaude, mais leur halo est plus diffus, ce qui réduit
+                            le contraste local.
+
+
+                        </p>
+
+                        <p style="color: #a0a0a0; line-height: 1.7;">
+                            Le mappage tonal permet de révéler des détails dans les ombres sans écrêtage excessif des
+                            hautes lumières, mais au prix d’une perte de micro-contraste. Globalement, bien que l’image
+                            finale soit plus stable et plus lisible que le RAW, la référence sRGB demeure supérieure en
+                            termes de netteté, de contraste local et de rendu des textures.
+
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <h3>Synthèse (comparaison globale)</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4fc3f7;">
+                <p style="color: #a0a0a0;">
+                    Globalement, le pipeline démontre un comportement cohérent et prévisible à travers les trois
+                    scènes testées.
+                    En conditions de forte illumination (scène A), les résultats sont très proches de l’apparence
+                    attendue, avec une bonne restitution des couleurs et des détails.
+                    <br> <br>
+                    Lorsque les conditions d’éclairage deviennent plus complexes (scène B), le pipeline parvient à
+                    corriger efficacement les dominantes colorées et à améliorer la lisibilité globale de l’image,
+                    bien qu’un compromis apparaisse entre réduction du bruit et préservation de la netteté.
+                    <br> <br>
+                    En conditions extrêmes de faible luminosité (scène C), les limites du pipeline deviennent plus
+                    évidentes.
+                    La réduction du bruit est nécessaire pour améliorer la qualité visuelle, mais entraîne une perte
+                    de détails fins, mettant en évidence le compromis fondamental entre suppression du bruit et
+                    conservation des structures.
+
+                </p>
+            </div>
+        </div>
+
+
+        <!-- =========================================================
+     SECTION BONUS — Filmic global + Contrast-stretch
+========================================================= -->
+<div class="image-section">
+  <h2><span class="icon">➕</span> Bonus : Opérateur global Filmic & Contrast-stretch</h2>
+
+  <h3>Objectif</h3>
+  <div class="note-box">
+    <p>
+      Cette section ajoute deux opérateurs de post-traitement <b>après la réduction du bruit</b> (images RGB linéaires).
+      L’objectif est d’améliorer l’affichage en compressant la plage dynamique (Filmic) ou en renforçant le contraste
+      (contrast-stretch), puis de comparer visuellement les résultats.
+    </p>
+  </div>
+
+  <h3>Entrée / Sortie du code bonus</h3>
+  <table class="metrics-table">
+    <thead>
+      <tr>
+        <th>Élément</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Entrée</td>
+        <td>Images <b>débruitées</b> ( <code>*_bilateral.tiff</code>) en <b>RGB linéaire</b>.</td>
+      </tr>
+      <tr>
+        <td>Traitement 1</td>
+        <td><b>Filmic global</b> : compression sigmoïde des luminances pour préserver ombres + hautes lumières.</td>
+      </tr>
+      <tr>
+        <td>Traitement 2</td>
+        <td><b>Contrast-stretch</b> : étirement du contraste par percentiles (coupe les extrêmes, renforce la dynamique).</td>
+      </tr>
+      <tr>
+        <td>Affichage</td>
+        <td>Conversion finale vers <b>sRGB</b> (OETF) pour visualiser correctement sur écran.</td>
+      </tr>
+      <tr>
+        <td>Résultat</td>
+        <td>Comparaison visuelle : <b>Original</b> vs <b>Filmic</b> vs <b>Contrast-stretch</b>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Interprétation générale</h3>
+  <div class="analysis-box">
+    <p>
+      Globalement, <b>Filmic</b> produit un rendu plus “naturel” en conservant des détails dans les ombres tout en évitant
+      de saturer les hautes lumières. L’image reste cependant parfois un peu “plate” si l’exposition de départ est faible.
+    </p>
+    <p>
+      À l’inverse, <b>contrast-stretch</b> augmente fortement le contraste et la luminosité perçue, ce qui peut aider à
+      “révéler” la scène (surtout de nuit). En contrepartie, on observe plus facilement des <b>dominantes de couleur</b>,
+      une <b>amplification du bruit résiduel</b> (notamment en zones sombres) et parfois des hautes lumières plus agressives.
+    </p>
+  </div>
+
+  <!-- ==========================
+       SCÈNE A
+  =========================== -->
+  <div class="image-section">
+    <h2><span class="icon">📷</span> Scène A — Lumière du jour (extérieur)</h2>
+
+    <h3>Comparaison : Original vs Filmic vs Contrast-stretch</h3>
+    <div class="figure-container">
+      <img src="./report images/sceneA_bonus_comparison.png"
+           alt="Scène A : Original (linéaire→sRGB) vs Filmic vs Contrast-stretch"
+           class="clickable-image" data-fullsize="./report images/sceneA_bonus_comparison.png"
+           onclick="openLightbox(this)">
+      <p class="figure-caption">Scène A — Original vs Filmic vs Contrast-stretch</p>
+    </div>
+
+    
+  </div>
+
+  <!-- ==========================
+       SCÈNE B
+  =========================== -->
+  <div class="image-section">
+    <h2><span class="icon">📷</span> Scène B — Intérieur (éclairage artificiel)</h2>
+
+    <h3>Comparaison : Original vs Filmic vs Contrast-stretch</h3>
+    <div class="figure-container">
+      <img src="./report images/sceneB_bonus_comparison.png"
+           alt="Scène B : Original (linéaire→sRGB) vs Filmic vs Contrast-stretch"
+           class="clickable-image" data-fullsize="./report images/sceneB_bonus_comparison.png"
+           onclick="openLightbox(this)">
+      <p class="figure-caption">Scène B — Original vs Filmic vs Contrast-stretch</p>
+    </div>
+
+    
+  </div>
+
+  <!-- ==========================
+       SCÈNE C
+  =========================== -->
+  <div class="image-section">
+    <h2><span class="icon">📷</span> Scène C — Nuit (extérieur)</h2>
+
+    <h3>Comparaison : Original vs Filmic vs Contrast-stretch</h3>
+    <div class="figure-container">
+      <img src="./report images/sceneC_bonus_comparison.png"
+           alt="Scène C : Original (linéaire→sRGB) vs Filmic vs Contrast-stretch"
+           class="clickable-image" data-fullsize="./report images/sceneC_bonus_comparison.png"
+           onclick="openLightbox(this)">
+      <p class="figure-caption">Scène C — Original vs Filmic vs Contrast-stretch</p>
+    </div>
+
+    
+  </div>
+
+  <h3>Synthèse (comparaison globale)</h3>
+  <div class="note-box">
+    <ul class="clean-list">
+      <li><b>Filmic</b> : rendu plus stable et naturel, meilleure gestion des hautes lumières, bon compromis en scènes difficiles (nuit).</li>
+      <li><b>Contrast-stretch</b> : améliore fortement le “peps” et la visibilité, mais amplifie bruit et peut devenir agressif.</li>
+      <li><b>Conclusion</b> : pour un rendu proche d’un outil de référence, <b>Filmic</b> est préférable comme opérateur global.
+          Le <b>contrast-stretch</b> est utile pour “révéler” une scène, mais nécessite souvent une correction couleur plus fine.</li>
+    </ul>
+  </div>
+</div>
+
+
+
+
+
+        <!-- ========================= -->
+        <!-- CONCLUSION -->
+        <!-- ========================= -->
+        <div class="image-section">
+            <h2><span class="icon">📝</span> Conclusion</h2>
+            <h3>Conclusion</h3>
+            <div
+                style="background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffd54f;">
+                <p style="color: #d0d0d0; line-height: 1.6;">
+                    Ce TP a permis de reconstruire une image affichable à partir de données RAW en mettant en œuvre les
+                    étapes fondamentales
+                    d’un pipeline de formation d’image : normalisation et lecture du motif de Bayer, dématriçage,
+                    balance des blancs,
+                    réduction du bruit, conversion colorimétrique, mappage tonal et encodage sRGB. Les comparaisons
+                    montrent que la performance
+                    des méthodes dépend fortement du contenu : les textures fines et les contours marqués sont les cas
+                    les plus sensibles.
+                    Globalement, les résultats obtenus sont cohérents avec les références sRGB (rawpy), et les écarts
+                    observés s’expliquent par
+                    les choix d’opérateurs (tonemapping), de paramètres et d’algorithmes (dématriçage / filtrage).
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>GIF 4105/7105 &mdash; TP1 | Formation d'une image</p>
+    </footer>
+    </div>
+
+    <script>
+        function openLightbox(img) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const fullSizeSrc = img.getAttribute('data-fullsize') || img.src;
+            lightboxImg.src = fullSizeSrc;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox(event) {
+            const lightbox = document.getElementById('lightbox');
+            if (event.target === lightbox || event.target.classList.contains('lightbox-close')) {
+                lightbox.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+
+
+</html>
